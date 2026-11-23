@@ -112,7 +112,9 @@ size_matched_threshold <- function(reference_x, new_size, n_draws = 100) {
   null_d <- numeric(length = n_draws)
   for (s in seq_len(n_draws)) {
     pseudo <- sample(x = nrow(reference_x), size = pseudo_size)
-    null_d[s] <- median_ks_d(reference_x = reference_x[-pseudo, ], new_x = reference_x[pseudo, ])
+    # drop = FALSE keeps a one-column matrix (the risk score) a matrix
+    null_d[s] <- median_ks_d(reference_x = reference_x[-pseudo, , drop = FALSE],
+                             new_x = reference_x[pseudo, , drop = FALSE])
   }
   return(quantile(x = null_d, probs = 0.95))
 }
