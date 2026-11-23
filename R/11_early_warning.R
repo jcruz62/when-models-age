@@ -107,8 +107,15 @@ fit_origin <- function(t) {
 # Predicted gas and confidence (top probability) for some rows
 predict_rows <- function(fit, rows) {
   x_new <- apply_scaler(x = rows[, FEATURE_NAMES], scaler = fit$scaler)
-  probabilities <- predict(object = fit$model, newx = x_new,
-                           s = "lambda.min", type = "response")[, , 1]
+  # Probabilities from the linear scores, computed the stable way: subtract
+  # each row's largest score before exp(). type = "response" can overflow to
+  # NaN when a reading sits thousands of SDs from the training mean (this
+  # happens for one batch 2 row under the batch-1-only model).
+  scores <- predict(object = fit$model, newx = x_new,
+                    s = "lambda.min", type = "link")[, , 1]
+  shifted <- sweep(x = scores, MARGIN = 1, STATS = apply(X = scores, MARGIN = 1, FUN = max), FUN = "-")
+  probabilities <- exp(shifted) / rowSums(exp(shifted))
+  colnames(probabilities) <- fit$model$glmnet.fit$classnames
   predicted_index <- apply(X = probabilities, MARGIN = 1, FUN = which.max)
   predicted <- factor(x = colnames(probabilities)[predicted_index], levels = gas_levels)
   confidence <- apply(X = probabilities, MARGIN = 1, FUN = max)
@@ -155,10 +162,18 @@ draw_spot_rows <- function(batch_df) {
 
 # ---- 2. Follow each model timeline forward -----------------------------------
 
+# Fit (or load) every model first, then reset the seed, so the spot-check and
+# no-drift draws below are the same whether or not the fits came from cache.
+fits <- list()
+for (t in ORIGINS) {
+  fits[[as.character(t)]] <- fit_origin(t = t)
+}
+set.seed(seed = MASTER_SEED + 11)
+
 pair_rows <- list()
 
 for (t in ORIGINS) {
-  fit <- fit_origin(t = t)
+  fit <- fits[[as.character(t)]]
   v <- t + 1
   validation_df <- gas_data[gas_data$batch == v, ]
   validation_pred <- predict_rows(fit = fit, rows = validation_df)
@@ -330,7 +345,8 @@ for (t in unique(pairs$origin)) {
     harmful_batches <- timeline$batch[timeline$harmful]
     event_batch <- ifelse(test = length(harmful_batches) > 0, yes = min(harmful_batches), no = NA)
     for (rule_name in names(rules)) {
-      warned_batches <- timeline$batch[timeline[[rules[[rule_name]]]]]
+      # %in% TRUE treats NA (no next batch to project to) as "no warning"
+      warned_batches <- timeline$batch[timeline[[rules[[rule_name]]]] %in% TRUE]
       first_warning <- ifelse(test = length(warned_batches) > 0, yes = min(warned_batches), no = NA)
       early <- !is.na(event_batch) && !is.na(first_warning) && first_warning < event_batch
       lead_rows[[length(lead_rows) + 1]] <- data.frame(
@@ -388,10 +404,13 @@ km_fit <- survival::survfit(formula = survival::Surv(time = months, event = fail
 print(summary(object = km_fit))
 
 km_df <- data.frame(months = c(0, km_fit$time), still_reliable = c(1, km_fit$surv))
+# Place each censoring mark ON the curve: the survival level at that time
+censored_df <- survival_df[survival_df$failed == 0, ]
+censored_df$still_reliable <- summary(object = km_fit, times = censored_df$months)$surv
 figure_km <- ggplot2::ggplot(data = km_df, mapping = ggplot2::aes(x = months, y = still_reliable)) +
   ggplot2::geom_step(linewidth = 1, colour = "#2F6F8F") +
-  ggplot2::geom_point(data = survival_df[survival_df$failed == 0, ],
-                      mapping = ggplot2::aes(x = months, y = 0.02), shape = 3, size = 3) +
+  ggplot2::geom_point(data = censored_df,
+                      mapping = ggplot2::aes(x = months, y = still_reliable), shape = 3, size = 4) +
   ggplot2::scale_y_continuous(limits = c(0, 1)) +
   ggplot2::labs(title = "How long does a model stay reliable? (8 model timelines)",
                 subtitle = "Kaplan-Meier: share of models not yet below their harm cutoff; + marks censored timelines",
@@ -410,7 +429,8 @@ draw_one$timeline <- factor(x = paste0("Trained on 1-", draw_one$origin),
 warning_points <- tidyr::pivot_longer(
   data = draw_one[, c("timeline", "month", "W_drift", "W_spot", "W_trend")],
   cols = c("W_drift", "W_spot", "W_trend"), names_to = "warning", values_to = "fired")
-warning_points <- warning_points[warning_points$fired, ]
+# %in% TRUE drops the NA rows (no trend projection after the last batch)
+warning_points <- warning_points[warning_points$fired %in% TRUE, ]
 warning_points$y <- c(W_drift = 0.08, W_spot = 0.16, W_trend = 0.24)[warning_points$warning]
 warning_points$warning <- factor(x = warning_points$warning,
                                  levels = c("W_drift", "W_spot", "W_trend"),
