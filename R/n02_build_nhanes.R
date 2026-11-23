@@ -6,7 +6,7 @@
 #          (public-use Linked Mortality Files, follow-up to Dec 31, 2019;
 #          every survivor examined by Dec 2016 has at least 36 months).
 # Predictors: age, sex, and the routine blood tests measured in EVERY cycle
-#          (27 chemistry + 20 blood count markers, SI units).
+#          (23 chemistry + 20 blood count markers = 43, SI units).
 # Kept for later analyses, NOT predictors: race/ethnicity, poverty ratio,
 #          BMI, survey weights and design, and CRP (missing 2011-2014).
 #
@@ -135,7 +135,7 @@ add_step(label = "Age 20-79", condition = all_people$age >= 20 & all_people$age 
 add_step(label = "Examined at the MEC", condition = all_people$examined == 2)
 add_step(label = "Not pregnant", condition = is.na(all_people$pregnant) | all_people$pregnant != 1)
 add_step(label = "Eligible for mortality linkage", condition = !is.na(all_people$eligstat) & all_people$eligstat == 1)
-add_step(label = "All 49 blood tests present",
+add_step(label = "All 43 blood tests present",
          condition = stats::complete.cases(all_people[, BIOMARKERS]))
 print(do.call(what = rbind, args = steps))
 
