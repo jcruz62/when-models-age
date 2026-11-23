@@ -7,7 +7,17 @@ scripts_in_order <- c(
   "01_load_audit.R",
   "02_eda_pca.R",
   "03_temporal_baseline.R",
-  "04_drift_monitoring.R"
+  "03b_primary_split.R",
+  "03c_model_diagnostics.R",
+  "04_drift_monitoring.R",
+  "05_misleading_alerts.R",
+  "06_final_test.R",           # the locked, one-time final test
+  # Exploratory extensions, run after the locked test:
+  "07_concentration_check.R",
+  "08_retraining.R",
+  "09_drift_correction.R",
+  "10_confidence.R",
+  "11_early_warning.R"         # slowest: about 10-20 minutes on first run
 )
 
 for (script_name in scripts_in_order) {
