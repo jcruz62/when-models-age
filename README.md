@@ -114,5 +114,3 @@ when-models-age/
 
 - National Center for Health Statistics. National Health and Nutrition Examination Survey, 1999–2016. Hyattsville, MD: CDC.
 - National Center for Health Statistics. 2019 Public-Use Linked Mortality Files. Hyattsville, MD: CDC.
-
-An earlier version of this project used the UCI gas-sensor drift dataset; it is saved under the `uci-version` tag.
