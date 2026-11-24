@@ -49,7 +49,9 @@ coalesce_names <- function(data, candidates) {
   out <- rep(x = NA_real_, times = nrow(data))
   for (name in candidates) {
     if (name %in% names(data)) {
-      out <- ifelse(test = is.na(out), yes = data[[name]], no = out)
+      # Fill only the values that are still missing
+      still_missing <- is.na(out)
+      out[still_missing] <- data[[name]][still_missing]
     }
   }
   return(out)
@@ -64,6 +66,7 @@ read_mortality <- function(cycle_label) {
                    col.names = c("SEQN", "skip1", "eligstat", "mortstat", "ucod_leading",
                                  "diabetes_mcod", "hyperten_mcod", "skip2", "permth_int", "permth_exm"),
                    na.strings = c(".", ""), colClasses = "character")
+  # suppressWarnings(): blank fields become NA when converted to numbers
   out <- data.frame(SEQN = as.integer(mort$SEQN),
                     eligstat = as.integer(mort$eligstat),
                     mortstat = suppressWarnings(as.integer(mort$mortstat)),
@@ -97,9 +100,11 @@ for (i in seq_len(nrow(cycles))) {
   }
   body <- data.frame(SEQN = bmx$SEQN, bmi = bmx$BMXBMI, waist = bmx$BMXWAIST)
 
-  one <- merge(x = one, y = chem, by = "SEQN", all.x = TRUE)
-  one <- merge(x = one, y = blood, by = "SEQN", all.x = TRUE)
-  one <- merge(x = one, y = body, by = "SEQN", all.x = TRUE)
+  # all.x = TRUE keeps every person in DEMO, even with no lab results
+  one <- one |>
+    merge(x = _, y = chem, by = "SEQN", all.x = TRUE) |>
+    merge(x = _, y = blood, by = "SEQN", all.x = TRUE) |>
+    merge(x = _, y = body, by = "SEQN", all.x = TRUE)
 
   # CRP: mg/dL in 1999-2010 (LBXCRP); high-sensitivity mg/L in 2015-16 (LBXHSCRP).
   # Stored separately, exactly as published, with its unit.
@@ -107,37 +112,45 @@ for (i in seq_len(nrow(cycles))) {
   one$hscrp_mg_l <- NA_real_
   if (!is.na(cycles$CRP[i])) {
     crp <- read_table(table_name = cycles$CRP[i])
+    # match() gives, for each person in `one`, their row number in `crp`
+    crp_row <- match(x = one$SEQN, table = crp$SEQN)
     if ("LBXCRP" %in% names(crp)) {
-      one$crp_mg_dl <- crp$LBXCRP[match(x = one$SEQN, table = crp$SEQN)]
+      one$crp_mg_dl <- crp$LBXCRP[crp_row]
     }
     if ("LBXHSCRP" %in% names(crp)) {
-      one$hscrp_mg_l <- crp$LBXHSCRP[match(x = one$SEQN, table = crp$SEQN)]
+      one$hscrp_mg_l <- crp$LBXHSCRP[crp_row]
     }
   }
 
-  one <- merge(x = one, y = read_mortality(cycle_label = cycles$cycle[i]), by = "SEQN", all.x = TRUE)
+  mortality <- read_mortality(cycle_label = cycles$cycle[i])
+  one <- merge(x = one, y = mortality, by = "SEQN", all.x = TRUE)
   rows[[i]] <- one
   cat(cycles$cycle[i], ":", nrow(one), "participants\n")
 }
-all_people <- do.call(what = rbind, args = rows)
+# bind_rows() stacks the 9 cycle tables on top of each other
+all_people <- dplyr::bind_rows(rows)
 
 BIOMARKERS <- c(names(CHEM), names(RENAMED), names(CBC))
 
 # ---- Inclusion, step by step (counts printed for the methods section) -------
-steps <- list()
+# Each condition is TRUE for the people who pass that step.
+inclusion_conditions <- list(
+  "All participants"               = rep(x = TRUE, times = nrow(all_people)),
+  "Age 20-79"                      = all_people$age >= 20 & all_people$age <= 79,
+  "Examined at the MEC"            = all_people$examined == 2,
+  "Not pregnant"                   = is.na(all_people$pregnant) | all_people$pregnant != 1,
+  "Eligible for mortality linkage" = !is.na(all_people$eligstat) & all_people$eligstat == 1,
+  "All 43 blood tests present"     = stats::complete.cases(all_people[, BIOMARKERS])
+)
+
 keep <- rep(x = TRUE, times = nrow(all_people))
-add_step <- function(label, condition) {
-  keep <<- keep & condition
-  steps[[length(steps) + 1]] <<- data.frame(step = label, remaining = sum(keep))
+steps <- list()
+for (label in names(inclusion_conditions)) {
+  # A person stays in only if they passed every step so far
+  keep <- keep & inclusion_conditions[[label]]
+  steps[[label]] <- data.frame(step = label, remaining = sum(keep))
 }
-add_step(label = "All participants", condition = rep(TRUE, nrow(all_people)))
-add_step(label = "Age 20-79", condition = all_people$age >= 20 & all_people$age <= 79)
-add_step(label = "Examined at the MEC", condition = all_people$examined == 2)
-add_step(label = "Not pregnant", condition = is.na(all_people$pregnant) | all_people$pregnant != 1)
-add_step(label = "Eligible for mortality linkage", condition = !is.na(all_people$eligstat) & all_people$eligstat == 1)
-add_step(label = "All 43 blood tests present",
-         condition = stats::complete.cases(all_people[, BIOMARKERS]))
-print(do.call(what = rbind, args = steps))
+print(dplyr::bind_rows(steps))
 
 nhanes <- all_people[keep, ]
 nhanes$death_3y <- as.integer(nhanes$mortstat == 1 & nhanes$permth_exm <= 36)
@@ -148,15 +161,17 @@ nhanes$race_eth <- factor(x = nhanes$race_eth, levels = 1:5,
 cat("Minimum follow-up among survivors (months):",
     min(nhanes$permth_exm[nhanes$mortstat == 0], na.rm = TRUE), "\n")
 
-by_cycle <- dplyr::summarise(
-  .data = dplyr::group_by(.data = nhanes, cycle),
-  n = dplyr::n(), deaths_3y = sum(death_3y), death_rate = mean(death_3y),
-  mean_age = mean(age), share_female = mean(female),
-  share_mexican_american = mean(race_eth == "Mexican American"),
-  share_nh_black = mean(race_eth == "NH Black"),
-  share_other_incl_asian = mean(race_eth == "Other incl. Asian"),
-  crp_available = mean(!is.na(crp_mg_dl) | !is.na(hscrp_mg_l)),
-  .groups = "drop")
+by_cycle <- nhanes |>
+  dplyr::group_by(cycle) |>
+  dplyr::summarise(
+    n = dplyr::n(), deaths_3y = sum(death_3y), death_rate = mean(death_3y),
+    mean_age = mean(age), share_female = mean(female),
+    share_mexican_american = mean(race_eth == "Mexican American"),
+    share_nh_black = mean(race_eth == "NH Black"),
+    share_other_incl_asian = mean(race_eth == "Other incl. Asian"),
+    crp_available = mean(!is.na(crp_mg_dl) | !is.na(hscrp_mg_l)),
+    .groups = "drop"
+  )
 print(as.data.frame(by_cycle), digits = 3)
 readr::write_csv(x = by_cycle, file = file.path(path_tables, "n02_cohort_by_cycle.csv"))
 

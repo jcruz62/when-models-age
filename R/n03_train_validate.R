@@ -28,13 +28,15 @@ folds_random <- sample(x = rep(x = 1:5, length.out = nrow(train_df)))
 for (model_name in MODELS) {
   risk_random <- numeric(length = nrow(train_df))
   for (f in 1:5) {
-    fit <- fit_nhanes_model(model_name = model_name, train_rows = train_df[folds_random != f, ])
-    risk_random[folds_random == f] <- predict_risk(fit = fit, new_rows = train_df[folds_random == f, ])
+    in_fold <- folds_random == f
+    fit <- fit_nhanes_model(model_name = model_name, train_rows = train_df[!in_fold, ])
+    risk_random[in_fold] <- predict_risk(fit = fit, new_rows = train_df[in_fold, ])
   }
   risk_cycle <- numeric(length = nrow(train_df))
   for (c_out in TRAIN_CYCLES) {
-    fit <- fit_nhanes_model(model_name = model_name, train_rows = train_df[train_df$cycle != c_out, ])
-    risk_cycle[train_df$cycle == c_out] <- predict_risk(fit = fit, new_rows = train_df[train_df$cycle == c_out, ])
+    in_cycle <- train_df$cycle == c_out
+    fit <- fit_nhanes_model(model_name = model_name, train_rows = train_df[!in_cycle, ])
+    risk_cycle[in_cycle] <- predict_risk(fit = fit, new_rows = train_df[in_cycle, ])
   }
   cv_rows[[length(cv_rows) + 1]] <- data.frame(
     model = model_name,
@@ -42,7 +44,7 @@ for (model_name in MODELS) {
     leave_cycle_out_auc = auc_of(outcome = train_df$death_3y, risk = risk_cycle))
   cat(model_name, "CV done\n")
 }
-cv_table <- do.call(what = rbind, args = cv_rows)
+cv_table <- dplyr::bind_rows(cv_rows)
 print(cv_table, digits = 3)
 readr::write_csv(x = cv_table, file = file.path(path_tables, "n03_cv.csv"))
 
@@ -63,16 +65,21 @@ for (c_val in VALIDATE_CYCLES) {
       observed_expected = observed_expected(outcome = rows$death_3y, risk = risk))
   }
 }
-validation_table <- do.call(what = rbind, args = validation_rows)
+validation_table <- dplyr::bind_rows(validation_rows)
 print(validation_table, digits = 3)
 readr::write_csv(x = validation_table, file = file.path(path_tables, "n03_validation.csv"))
 cat("\nMean validation AUC by model:\n")
-print(round(tapply(X = validation_table$auc, INDEX = validation_table$model, FUN = mean), 3))
+validation_table |>
+  dplyr::group_by(model) |>
+  dplyr::summarise(mean_auc = round(mean(auc), 3)) |>
+  print()
 if ("lasso" %in% MODELS) {
   coefs <- as.matrix(coef(object = fits$lasso$model, s = "lambda.min"))
+  # drop = FALSE keeps the one-column matrix a matrix
   kept <- coefs[coefs[, 1] != 0, , drop = FALSE]
   cat("\nLasso keeps", nrow(kept) - 1, "of", length(PREDICTORS), "predictors:\n")
-  print(round(kept[order(-abs(kept[, 1])), , drop = FALSE], 3))
+  largest_first <- order(-abs(kept[, 1]))
+  print(round(kept[largest_first, , drop = FALSE], 3))
 }
 
 # ---- 3. Label-free drift checks on every later cycle --------------------------
@@ -95,35 +102,43 @@ for (c_new in c(VALIDATE_CYCLES, TEST_CYCLES)) {
     raw_alarm = raw_d > raw_threshold, adjusted_median_d = adj_d,
     adjusted_threshold = adj_threshold, adjusted_alarm = adj_d > adj_threshold)
   for (m in BIOMARKERS) {
+    raw_ks <- suppressWarnings(ks.test(x = train_x[, m], y = new_x[, m], exact = FALSE))
+    adjusted_ks <- suppressWarnings(ks.test(x = train_resid[, m], y = new_resid[, m], exact = FALSE))
     marker_rows[[length(marker_rows) + 1]] <- data.frame(
       cycle = c_new, marker = m,
-      raw_d = suppressWarnings(ks.test(x = train_x[, m], y = new_x[, m], exact = FALSE)$statistic),
-      adjusted_d = suppressWarnings(ks.test(x = train_resid[, m], y = new_resid[, m], exact = FALSE)$statistic))
+      raw_d = unname(raw_ks$statistic),
+      adjusted_d = unname(adjusted_ks$statistic))
   }
   cat(c_new, "drift done\n")
 }
-drift_table <- do.call(what = rbind, args = drift_rows)
+drift_table <- dplyr::bind_rows(drift_rows)
 print(drift_table, digits = 3)
 readr::write_csv(x = drift_table, file = file.path(path_tables, "n03_drift.csv"))
-marker_table <- do.call(what = rbind, args = marker_rows)
+marker_table <- dplyr::bind_rows(marker_rows)
 readr::write_csv(x = marker_table, file = file.path(path_tables, "n03_marker_drift.csv"))
 cat("\nLargest adjusted drift per cycle (top 4 markers):\n")
 for (c_new in unique(marker_table$cycle)) {
-  m <- marker_table[marker_table$cycle == c_new, ]
-  m <- m[order(-m$adjusted_d), ][1:4, ]
-  cat(c_new, ":", paste0(m$marker, " ", round(m$adjusted_d, 2), collapse = ", "), "\n")
+  top_markers <- marker_table |>
+    dplyr::filter(cycle == c_new) |>
+    dplyr::arrange(dplyr::desc(adjusted_d)) |>
+    utils::head(n = 4)
+  cat(c_new, ":", paste0(top_markers$marker, " ", round(top_markers$adjusted_d, 2), collapse = ", "), "\n")
 }
 
 # ---- 4. PCA of the blood tests, fitted on training years ---------------------
 scaler <- fit_scaler(training_x = train_x)
-pca <- prcomp(x = apply_scaler(x = train_x, scaler = scaler), center = FALSE, scale. = FALSE)
+train_scaled <- apply_scaler(x = train_x, scaler = scaler)
+pca <- prcomp(x = train_scaled, center = FALSE, scale. = FALSE)
 share <- pca$sdev^2 / sum(pca$sdev^2)
 cat("PC1, PC2 share:", round(share[1:2], 3), "; components for 80%:", which(cumsum(share) >= 0.8)[1], "\n")
-all_x <- apply_scaler(x = transform_predictors(data = nhanes)[, BIOMARKERS], scaler = scaler)
+all_biomarkers <- transform_predictors(data = nhanes)[, BIOMARKERS]
+all_x <- apply_scaler(x = all_biomarkers, scaler = scaler)
+# %*% is matrix multiplication: each person's scores on PC1 and PC2
 scores <- data.frame(all_x %*% pca$rotation[, 1:2], cycle = nhanes$cycle)
-cycle_means <- dplyr::summarise(.data = dplyr::group_by(.data = scores, cycle),
-                                PC1 = mean(PC1), PC2 = mean(PC2), .groups = "drop")
-cycle_means$year <- cycle_year(cycle_label = cycle_means$cycle)
+cycle_means <- scores |>
+  dplyr::group_by(cycle) |>
+  dplyr::summarise(PC1 = mean(PC1), PC2 = mean(PC2), .groups = "drop") |>
+  dplyr::mutate(year = cycle_year(cycle_label = cycle))
 figure_pca <- ggplot2::ggplot(data = cycle_means, mapping = ggplot2::aes(x = PC1, y = PC2)) +
   ggplot2::geom_path(colour = "grey60") +
   ggplot2::geom_point(mapping = ggplot2::aes(colour = year), size = 4) +

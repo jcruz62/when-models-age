@@ -29,7 +29,10 @@ scaler <- fit_scaler(training_x = x_raw_train)
 x_train <- apply_scaler(x = x_raw_train, scaler = scaler)
 y_train <- train_df$death_3y
 scaled_x <- function(rows) {
-  return(apply_scaler(x = transform_predictors(data = rows), scaler = scaler))
+  x <- rows |>
+    transform_predictors(data = _) |>
+    apply_scaler(x = _, scaler = scaler)
+  return(x)
 }
 
 
@@ -40,13 +43,15 @@ knn_rows <- list()
 for (k in K_GRID) {
   risk <- numeric(length = nrow(train_df))
   for (f in 1:5) {
-    neighbours <- FNN::get.knnx(data = x_train[folds != f, ], query = x_train[folds == f, ], k = k)$nn.index
-    y_fold <- y_train[folds != f]
-    risk[folds == f] <- rowMeans(matrix(data = y_fold[neighbours], nrow = sum(folds == f)))
+    in_fold <- folds == f
+    neighbours <- FNN::get.knnx(data = x_train[!in_fold, ], query = x_train[in_fold, ], k = k)$nn.index
+    y_other_folds <- y_train[!in_fold]
+    neighbour_died <- matrix(data = y_other_folds[neighbours], nrow = sum(in_fold))
+    risk[in_fold] <- rowMeans(neighbour_died)
   }
   knn_rows[[length(knn_rows) + 1]] <- data.frame(k = k, cv_auc = auc_of(outcome = y_train, risk = risk))
 }
-knn_table <- do.call(what = rbind, args = knn_rows)
+knn_table <- dplyr::bind_rows(knn_rows)
 best_k <- knn_table$k[which.max(knn_table$cv_auc)]
 print(knn_table, digits = 3)
 cat("Best k by CV AUC:", best_k, "\n")
@@ -72,19 +77,24 @@ knn_fit$model$k <- best_k
 set.seed(seed = MASTER_SEED)
 ridge_cv <- glmnet::cv.glmnet(x = x_train, y = y_train, family = "binomial", alpha = 0,
                               standardize = FALSE, type.measure = "auc", nfolds = 5)
-logistic <- glm(formula = y ~ ., family = binomial(link = "logit"), data = data.frame(y = y_train, x_train))
+logistic_data <- data.frame(y = y_train, x_train)
+logistic <- glm(formula = y ~ ., family = binomial(link = "logit"), data = logistic_data)
 lda_fit <- MASS::lda(x = x_train, grouping = factor(y_train))
 
 risk_all_models <- function(rows) {
   x <- scaled_x(rows = rows)
-  return(list(
-    lasso = predict_risk(fit = lasso_fit, new_rows = rows),
-    ridge = as.vector(predict(object = ridge_cv, newx = x, s = "lambda.min", type = "response")),
-    logistic = as.vector(predict(object = logistic, newdata = data.frame(x), type = "response")),
-    lda = as.vector(predict(object = lda_fit, newdata = x)$posterior[, "1"]),
-    knn = predict_risk(fit = knn_fit, new_rows = rows),
-    tree = predict_risk(fit = tree_fit, new_rows = rows),
-    forest = predict_risk(fit = forest_fit, new_rows = rows)))
+  risks <- list()
+  risks$lasso <- predict_risk(fit = lasso_fit, new_rows = rows)
+  risks$ridge <- predict(object = ridge_cv, newx = x, s = "lambda.min", type = "response") |>
+    as.vector()
+  risks$logistic <- predict(object = logistic, newdata = data.frame(x), type = "response") |>
+    as.vector()
+  lda_prediction <- predict(object = lda_fit, newdata = x)
+  risks$lda <- as.vector(lda_prediction$posterior[, "1"])
+  risks$knn <- predict_risk(fit = knn_fit, new_rows = rows)
+  risks$tree <- predict_risk(fit = tree_fit, new_rows = rows)
+  risks$forest <- predict_risk(fit = forest_fit, new_rows = rows)
+  return(risks)
 }
 
 comparison_rows <- list()
@@ -98,15 +108,21 @@ for (c_new in LATER) {
       observed_expected = observed_expected(outcome = rows$death_3y, risk = risks[[m]]))
   }
 }
-comparison <- do.call(what = rbind, args = comparison_rows)
+comparison <- dplyr::bind_rows(comparison_rows)
 readr::write_csv(x = comparison, file = file.path(path_tables, "n10_model_comparison.csv"))
-comparison_wide <- tidyr::pivot_wider(data = comparison[, c("model", "cycle", "auc")],
-                                      names_from = cycle, values_from = auc)
-print(as.data.frame(comparison_wide), digits = 3)
+# pivot_wider(): one row per model, one column per cycle
+comparison |>
+  dplyr::select(model, cycle, auc) |>
+  tidyr::pivot_wider(names_from = cycle, values_from = auc) |>
+  as.data.frame() |>
+  print(digits = 3)
 cat("Mean test AUC:\n")
-print(round(sort(tapply(X = comparison$auc[comparison$period == "test"],
-                        INDEX = comparison$model[comparison$period == "test"], FUN = mean),
-                 decreasing = TRUE), 3))
+comparison |>
+  dplyr::filter(period == "test") |>
+  dplyr::group_by(model) |>
+  dplyr::summarise(mean_test_auc = round(mean(auc), 3)) |>
+  dplyr::arrange(dplyr::desc(mean_test_auc)) |>
+  print()
 
 
 # ---- Ch 6: lasso CV curve, coefficients, ridge ---------------------------------
@@ -119,10 +135,13 @@ plot(ridge_cv, main = "")
 title(main = "Ridge: 5-fold CV AUC across lambda (all 45 predictors kept)", line = 2.5, cex.main = 0.9)
 dev.off()
 
-lasso_coef <- as.matrix(coef(object = lasso_fit$model, s = "lambda.min"))[-1, 1]
-ridge_coef <- as.matrix(coef(object = ridge_cv, s = "lambda.min"))[-1, 1]
-coef_table <- data.frame(predictor = names(lasso_coef), lasso = lasso_coef, ridge = ridge_coef[names(lasso_coef)])
-coef_table <- coef_table[order(-abs(coef_table$lasso)), ]
+# [-1, 1] drops the intercept row and keeps the one column of coefficients
+lasso_matrix <- as.matrix(coef(object = lasso_fit$model, s = "lambda.min"))
+ridge_matrix <- as.matrix(coef(object = ridge_cv, s = "lambda.min"))
+lasso_coef <- lasso_matrix[-1, 1]
+ridge_coef <- ridge_matrix[-1, 1]
+coef_table <- data.frame(predictor = names(lasso_coef), lasso = lasso_coef, ridge = ridge_coef[names(lasso_coef)]) |>
+  dplyr::arrange(dplyr::desc(abs(lasso)))
 readr::write_csv(x = coef_table, file = file.path(path_tables, "n10_coefficients.csv"))
 cat("Lasso keeps", sum(lasso_coef != 0), "predictors; ridge keeps", sum(ridge_coef != 0), "\n")
 top_coef <- coef_table[1:15, ]
@@ -141,7 +160,8 @@ ggplot2::ggsave(filename = file.path(path_figures, "n10_lasso_coefs.png"), plot 
 roc_list <- list()
 for (c_new in LATER) {
   rows <- nhanes[nhanes$cycle == c_new, ]
-  roc_list[[c_new]] <- pROC::roc(response = rows$death_3y, predictor = predict_risk(fit = lasso_fit, new_rows = rows),
+  risk <- predict_risk(fit = lasso_fit, new_rows = rows)
+  roc_list[[c_new]] <- pROC::roc(response = rows$death_3y, predictor = risk,
                                  levels = c(0, 1), direction = "<", quiet = TRUE)
 }
 figure_roc <- pROC::ggroc(data = roc_list, legacy.axes = TRUE, linewidth = 0.9) +
@@ -153,19 +173,28 @@ figure_roc <- pROC::ggroc(data = roc_list, legacy.axes = TRUE, linewidth = 0.9) 
 ggplot2::ggsave(filename = file.path(path_figures, "n10_roc.png"), plot = figure_roc, width = 7, height = 5.5, dpi = 150)
 
 # Cutoff fixed on the TRAINING years: flag the top 10% of predicted risk
-risk_cutoff <- quantile(x = predict_risk(fit = lasso_fit, new_rows = train_df), probs = 0.90)
+train_risk <- predict_risk(fit = lasso_fit, new_rows = train_df)
+risk_cutoff <- quantile(x = train_risk, probs = 0.90)
 cat("High-risk cutoff (training 90th percentile of predicted risk):", round(risk_cutoff, 4), "\n")
 confusion_rows <- list()
 for (c_new in c("1999-2006 (training)", LATER)) {
-  rows <- if (c_new == "1999-2006 (training)") train_df else nhanes[nhanes$cycle == c_new, ]
+  if (c_new == "1999-2006 (training)") {
+    rows <- train_df
+  } else {
+    rows <- nhanes[nhanes$cycle == c_new, ]
+  }
   flagged <- predict_risk(fit = lasso_fit, new_rows = rows) >= risk_cutoff
   died <- rows$death_3y == 1
-  tp <- sum(flagged & died); fp <- sum(flagged & !died); fn <- sum(!flagged & died); tn <- sum(!flagged & !died)
+  # The four cells of the 2 x 2 confusion matrix
+  tp <- sum(flagged & died)      # flagged and died
+  fp <- sum(flagged & !died)     # flagged but survived
+  fn <- sum(!flagged & died)     # not flagged but died
+  tn <- sum(!flagged & !died)    # not flagged and survived
   confusion_rows[[length(confusion_rows) + 1]] <- data.frame(
     cycle = c_new, flagged_share = mean(flagged), true_pos = tp, false_pos = fp, false_neg = fn, true_neg = tn,
     sensitivity = tp / (tp + fn), specificity = tn / (tn + fp), ppv = tp / (tp + fp), npv = tn / (tn + fn))
 }
-confusion <- do.call(what = rbind, args = confusion_rows)
+confusion <- dplyr::bind_rows(confusion_rows)
 print(confusion, digits = 3)
 readr::write_csv(x = confusion, file = file.path(path_tables, "n10_confusion.csv"))
 
@@ -180,7 +209,7 @@ for (c_new in LATER) {
                                                    bootstrap_low = boot_ci[1], bootstrap_high = boot_ci[3],
                                                    delong_low = delong_ci[1], delong_high = delong_ci[3])
 }
-boot_table <- do.call(what = rbind, args = boot_rows)
+boot_table <- dplyr::bind_rows(boot_rows)
 print(boot_table, digits = 3)
 readr::write_csv(x = boot_table, file = file.path(path_tables, "n10_bootstrap_auc.csv"))
 
@@ -191,8 +220,10 @@ rpart.plot::rpart.plot(x = tree_fit$model, type = 2, extra = 104, under = TRUE, 
                        main = "Pruned classification tree (equal priors), 1999-2006")
 dev.off()
 importance <- randomForest::importance(x = forest_fit$model)
-importance_df <- data.frame(predictor = rownames(importance), decrease_gini = importance[, "MeanDecreaseGini"])
-importance_df <- importance_df[order(-importance_df$decrease_gini), ][1:15, ]
+importance_df <- data.frame(predictor = rownames(importance), decrease_gini = importance[, "MeanDecreaseGini"]) |>
+  dplyr::arrange(dplyr::desc(decrease_gini)) |>
+  utils::head(n = 15)
+# Factor levels in reverse so the most important predictor is drawn at the top
 importance_df$predictor <- factor(x = importance_df$predictor, levels = rev(importance_df$predictor))
 figure_imp <- ggplot2::ggplot(data = importance_df, mapping = ggplot2::aes(x = decrease_gini, y = predictor)) +
   ggplot2::geom_col(fill = "#2F6F8F") +
@@ -224,15 +255,18 @@ figure_scree <- ggplot2::ggplot(data = scree, mapping = ggplot2::aes(x = compone
 ggplot2::ggsave(filename = file.path(path_figures, "n10_pca_scree.png"), plot = figure_scree, width = 8, height = 4.5, dpi = 150)
 
 score_rows <- c(which(y_train == 1), sample(x = which(y_train == 0), size = 2000))
-scores <- data.frame(pca$x[score_rows, 1:2], outcome = ifelse(test = y_train[score_rows] == 1,
-                                                              yes = "Died within 3 years", no = "Survived (random 2,000)"))
+scores <- data.frame(pca$x[score_rows, 1:2], died = y_train[score_rows] == 1) |>
+  dplyr::mutate(outcome = dplyr::if_else(condition = died,
+                                         true = "Died within 3 years",
+                                         false = "Survived (random 2,000)"))
 figure_scores <- ggplot2::ggplot(data = scores, mapping = ggplot2::aes(x = PC1, y = PC2, colour = outcome)) +
   ggplot2::geom_point(alpha = 0.5, size = 1.2) +
   ggplot2::scale_colour_manual(values = c("Died within 3 years" = "#B04A25", "Survived (random 2,000)" = "#9FB3C2")) +
   ggplot2::labs(title = "PCA scores of the blood tests, 1999-2006",
                 subtitle = paste0("PC1 ", round(100 * share[1]), "%, PC2 ", round(100 * share[2]), "% of variance"),
                 colour = NULL) +
-  ggplot2::theme_minimal() + ggplot2::theme(legend.position = "bottom")
+  ggplot2::theme_minimal() +
+  ggplot2::theme(legend.position = "bottom")
 ggplot2::ggsave(filename = file.path(path_figures, "n10_pca_scores.png"), plot = figure_scores, width = 7, height = 5.5, dpi = 150)
 
 
@@ -241,11 +275,13 @@ x_bio <- x_train[, biomarker_cols]
 elbow <- data.frame(k = 1:8, within_ss = NA_real_)
 for (k in 1:8) {
   set.seed(seed = MASTER_SEED)
-  elbow$within_ss[k] <- stats::kmeans(x = x_bio, centers = k, nstart = 10, iter.max = 50)$tot.withinss
+  kmeans_fit <- stats::kmeans(x = x_bio, centers = k, nstart = 10, iter.max = 50)
+  elbow$within_ss[k] <- kmeans_fit$tot.withinss
 }
 readr::write_csv(x = elbow, file = file.path(path_tables, "n10_kmeans_elbow.csv"))
 figure_elbow <- ggplot2::ggplot(data = elbow, mapping = ggplot2::aes(x = k, y = within_ss)) +
-  ggplot2::geom_line(linewidth = 1, colour = "#2F6F8F") + ggplot2::geom_point(size = 2.5, colour = "#2F6F8F") +
+  ggplot2::geom_line(linewidth = 1, colour = "#2F6F8F") +
+  ggplot2::geom_point(size = 2.5, colour = "#2F6F8F") +
   ggplot2::labs(title = "k-means on the 43 blood tests: total within-cluster sum of squares",
                 x = "Number of clusters k", y = "Within-cluster SS") +
   ggplot2::theme_minimal()
@@ -256,8 +292,15 @@ set.seed(seed = MASTER_SEED)
 clusters <- stats::kmeans(x = x_bio, centers = K_CLUSTERS, nstart = 25, iter.max = 100)
 assign_cluster <- function(rows) {
   x <- scaled_x(rows = rows)[, biomarker_cols]
-  distances <- sapply(X = 1:K_CLUSTERS, FUN = function(j) rowSums(sweep(x = x, MARGIN = 2, STATS = clusters$centers[j, ])^2))
-  return(apply(X = distances, MARGIN = 1, FUN = which.min))
+  # distances[i, j] = squared distance from person i to cluster centre j
+  distances <- matrix(data = NA_real_, nrow = nrow(x), ncol = K_CLUSTERS)
+  for (j in 1:K_CLUSTERS) {
+    difference <- sweep(x = x, MARGIN = 2, STATS = clusters$centers[j, ])
+    distances[, j] <- rowSums(difference^2)
+  }
+  # Each person goes to the closest centre (MARGIN = 1 means "for each row")
+  nearest <- apply(X = distances, MARGIN = 1, FUN = which.min)
+  return(nearest)
 }
 nhanes$cluster <- assign_cluster(rows = nhanes)
 for (j in 1:K_CLUSTERS) {
@@ -268,14 +311,17 @@ for (j in 1:K_CLUSTERS) {
       "| mean age", round(mean(train_df$age[clusters$cluster == j]), 1),
       "| defining tests:", paste0(names(top), " ", round(top, 1), collapse = ", "), "\n")
 }
-cluster_share <- as.data.frame(prop.table(table(cycle = nhanes$cycle, cluster = nhanes$cluster), margin = 1))
-names(cluster_share)[names(cluster_share) == "Freq"] <- "share"
+cluster_share <- table(cycle = nhanes$cycle, cluster = nhanes$cluster) |>
+  prop.table(margin = 1) |>
+  as.data.frame() |>
+  dplyr::rename(share = Freq)
 readr::write_csv(x = cluster_share, file = file.path(path_tables, "n10_kmeans_shares.csv"))
 print(tidyr::pivot_wider(data = cluster_share, names_from = cluster, values_from = share), digits = 2)
 cluster_share$year <- cycle_year(cycle_label = as.character(cluster_share$cycle))
 figure_clusters <- ggplot2::ggplot(data = cluster_share,
                                    mapping = ggplot2::aes(x = year, y = share, colour = factor(cluster))) +
-  ggplot2::geom_line(linewidth = 1) + ggplot2::geom_point(size = 2) +
+  ggplot2::geom_line(linewidth = 1) +
+  ggplot2::geom_point(size = 2) +
   ggplot2::annotate(geom = "rect", xmin = 2006.5, xmax = Inf, ymin = -Inf, ymax = Inf, alpha = 0.06) +
   ggplot2::labs(title = "Share of adults in each blood-profile cluster (k-means fit on 1999-2006)",
                 subtitle = "Later cycles assigned to the nearest training cluster centre",

@@ -6,6 +6,15 @@
 #
 # Every numbered script starts with:  source(here::here("R", "00_setup.R"))
 # so if you change a setting here, it changes everywhere.
+#
+# Code style used in every script:
+#   - The native pipe |> passes the left side into the next function:
+#       data |> dplyr::filter(age >= 20)   is the same as   dplyr::filter(data, age >= 20)
+#     For our own functions we name the argument and mark the spot with "_":
+#       rows |> transform_predictors(data = _)
+#   - Loops and if / else are written out in full, and every argument is named.
+#   - Results built in a loop are collected in a list, then stacked into one
+#     table with dplyr::bind_rows().
 # =============================================================================
 
 

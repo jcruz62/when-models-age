@@ -33,7 +33,8 @@ N_DRAWS <- 30
 
 fits <- list()
 for (t in ORIGINS) {
-  fits[[t]] <- fit_nhanes_model(model_name = "lasso", train_rows = nhanes[nhanes$cycle %in% CYCLES[1:t], ])
+  origin_rows <- nhanes[nhanes$cycle %in% CYCLES[1:t], ]
+  fits[[t]] <- fit_nhanes_model(model_name = "lasso", train_rows = origin_rows)
 }
 set.seed(seed = MASTER_SEED + 8)
 
@@ -44,7 +45,8 @@ for (t in ORIGINS) {
   train_x <- transform_predictors(data = train_rows)[, BIOMARKERS]
   adjustment <- fit_demographic_adjustment(train_rows = train_rows)
   train_resid <- demographic_residuals(adjustment = adjustment, rows = train_rows)
-  train_risk <- matrix(data = predict_risk(fit = fit, new_rows = train_rows), ncol = 1)
+  train_risk <- predict_risk(fit = fit, new_rows = train_rows) |>
+    matrix(data = _, ncol = 1)
 
   validation_rows <- nhanes[nhanes$cycle == CYCLES[t + 1], ]
   validation_risk <- predict_risk(fit = fit, new_rows = validation_rows)
@@ -54,28 +56,38 @@ for (t in ORIGINS) {
     rows <- nhanes[nhanes$cycle == CYCLES[j], ]
     risk <- predict_risk(fit = fit, new_rows = rows)
     new_x <- transform_predictors(data = rows)[, BIOMARKERS]
+    new_resid <- demographic_residuals(adjustment = adjustment, rows = rows)
+    new_risk <- matrix(data = risk, ncol = 1)
     auc <- auc_of(outcome = rows$death_3y, risk = risk)
     oe <- observed_expected(outcome = rows$death_3y, risk = risk)
+
+    # Each signal = observed drift / its no-drift threshold (above 1 = fires).
+    # The threshold is computed right after its D, in the same order as before,
+    # so the random draws (and results) are unchanged.
+    drift_d <- median_ks_d(reference_x = train_x, new_x = new_x)
+    drift_threshold <- size_matched_threshold(reference_x = train_x, new_size = nrow(rows), n_draws = N_DRAWS)
+    adjusted_d <- median_ks_d(reference_x = train_resid, new_x = new_resid)
+    adjusted_threshold <- size_matched_threshold(reference_x = train_resid, new_size = nrow(rows), n_draws = N_DRAWS)
+    output_d <- median_ks_d(reference_x = train_risk, new_x = new_risk)
+    output_threshold <- size_matched_threshold(reference_x = train_risk, new_size = nrow(rows), n_draws = 200)
+
+    years_since <- cycle_year(cycle_label = CYCLES[j]) - cycle_year(cycle_label = CYCLES[t])
     pair_rows[[length(pair_rows) + 1]] <- data.frame(
       origin = t, trained_on = paste0(CYCLES[1], " to ", CYCLES[t]), cycle_index = j, cycle = CYCLES[j],
-      years_since_training = cycle_year(cycle_label = CYCLES[j]) - cycle_year(cycle_label = CYCLES[t]),
+      years_since_training = years_since,
       cutoff = cutoff, auc = auc, observed_expected = oe,
       harmful = auc < cutoff, miscalibrated = oe < 0.8 | oe > 1.25,
-      drift_ratio = median_ks_d(reference_x = train_x, new_x = new_x) /
-        size_matched_threshold(reference_x = train_x, new_size = nrow(rows), n_draws = N_DRAWS),
-      adjusted_ratio = median_ks_d(reference_x = train_resid,
-                                   new_x = demographic_residuals(adjustment = adjustment, rows = rows)) /
-        size_matched_threshold(reference_x = train_resid, new_size = nrow(rows), n_draws = N_DRAWS),
-      output_ratio = median_ks_d(reference_x = train_risk, new_x = matrix(data = risk, ncol = 1)) /
-        size_matched_threshold(reference_x = train_risk, new_size = nrow(rows), n_draws = 200),
+      drift_ratio = drift_d / drift_threshold,
+      adjusted_ratio = adjusted_d / adjusted_threshold,
+      output_ratio = output_d / output_threshold,
       risk_change = mean(risk) - mean(validation_risk))
   }
   cat("origin", t, "done\n")
 }
-pairs <- do.call(what = rbind, args = pair_rows)
-pairs$failed <- pairs$harmful | pairs$miscalibrated
+pairs <- dplyr::bind_rows(pair_rows) |>
+  dplyr::mutate(failed = harmful | miscalibrated) |>
+  dplyr::arrange(origin, cycle_index)
 # The next cycle's outcome for the same timeline
-pairs <- pairs[order(pairs$origin, pairs$cycle_index), ]
 pairs$next_failed <- NA
 for (r in seq_len(nrow(pairs))) {
   nxt <- which(pairs$origin == pairs$origin[r] & pairs$cycle_index == pairs$cycle_index[r] + 1)
@@ -112,7 +124,7 @@ signal_rows[[length(signal_rows) + 1]] <- data.frame(
   auc_failed_now = signal_auc(signal = abs(pairs$risk_change), outcome = pairs$failed),
   auc_next_failure = signal_auc(signal = abs(eligible$risk_change), outcome = eligible$next_failed),
   eligible_pairs = nrow(eligible), next_failures = sum(eligible$next_failed))
-signal_table <- do.call(what = rbind, args = signal_rows)
+signal_table <- dplyr::bind_rows(signal_rows)
 print(signal_table, digits = 3)
 readr::write_csv(x = signal_table, file = file.path(path_tables, "n08_signals.csv"))
 
@@ -130,7 +142,7 @@ for (t in ORIGINS) {
     }
   }
 }
-survival_df <- do.call(what = rbind, args = survival_rows)
+survival_df <- dplyr::bind_rows(survival_rows)
 print(survival_df)
 readr::write_csv(x = survival_df, file = file.path(path_tables, "n08_survival.csv"))
 
@@ -143,7 +155,7 @@ for (event in c("harmful", "miscalibrated", "failed")) {
   km_rows[[length(km_rows) + 1]] <- data.frame(event_type = event, years = c(0, km$time),
                                                still_reliable = c(1, km$surv))
 }
-km_df <- do.call(what = rbind, args = km_rows)
+km_df <- dplyr::bind_rows(km_rows)
 km_df$event_type <- factor(x = km_df$event_type, levels = c("harmful", "miscalibrated", "failed"),
                            labels = c("AUC below cutoff", "Calibration off (O/E outside 0.8-1.25)",
                                       "Either"))
