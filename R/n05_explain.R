@@ -26,10 +26,14 @@ LATER <- c(VALIDATE_CYCLES, TEST_CYCLES)
 train_df <- nhanes[nhanes$period == "train", ]
 lasso_fit <- fit_nhanes_model(model_name = "lasso", train_rows = train_df)
 
+# cut() turns age into 3 groups; interaction() makes one label per
+# age group x sex x race/ethnicity combination (drop = TRUE skips empty ones)
 nhanes$age_group <- cut(x = nhanes$age, breaks = c(19, 39, 59, 79), labels = c("20-39", "40-59", "60-79"))
 nhanes$stratum <- interaction(nhanes$age_group, nhanes$female, nhanes$race_eth, drop = TRUE)
 train_df <- nhanes[nhanes$period == "train", ]
-train_share <- prop.table(table(train_df$stratum))
+train_share <- train_df$stratum |>
+  table() |>
+  prop.table()
 
 # Weighted AUC: the chance that a randomly chosen death outranks a randomly
 # chosen survivor, with each pair counted by the product of their weights.
@@ -54,12 +58,18 @@ for (c_new in LATER) {
   risk <- predict_risk(fit = lasso_fit, new_rows = rows)
 
   # A: weight = training share / this cycle's share of the person's stratum
-  new_share <- prop.table(table(rows$stratum))
-  w <- as.numeric(train_share[as.character(rows$stratum)] / new_share[as.character(rows$stratum)])
+  new_share <- rows$stratum |>
+    table() |>
+    prop.table()
+  person_stratum <- as.character(rows$stratum)
+  w <- as.numeric(train_share[person_stratum] / new_share[person_stratum])
+  # A stratum with no training people gets weight 0
   w[is.na(w)] <- 0
 
   # B: shift each (transformed) blood test back by its adjusted mean drift
-  resid_shift <- colMeans(demographic_residuals(adjustment = adjustment, rows = rows)) - train_resid_mean
+  new_resid_mean <- demographic_residuals(adjustment = adjustment, rows = rows) |>
+    colMeans()
+  resid_shift <- new_resid_mean - train_resid_mean
   corrected <- rows
   for (m in BIOMARKERS) {
     if (m %in% LOG_MARKERS) {
@@ -79,31 +89,39 @@ for (c_new in LATER) {
     auc_labs_corrected = auc_of(outcome = rows$death_3y, risk = risk_corrected),
     oe_labs_corrected = observed_expected(outcome = rows$death_3y, risk = risk_corrected))
 }
-counter_table <- do.call(what = rbind, args = counter_rows)
+counter_table <- dplyr::bind_rows(counter_rows)
 print(counter_table, digits = 3)
 readr::write_csv(x = counter_table, file = file.path(path_tables, "n05_counterfactual.csv"))
 
 # ---- C: age x sex standardized 3-year death rate ----------------------------
 nhanes$age_sex <- interaction(nhanes$age_group, nhanes$female, drop = TRUE)
-standard_mix <- prop.table(table(nhanes$age_sex[nhanes$period == "train"]))
+standard_mix <- nhanes$age_sex[nhanes$period == "train"] |>
+  table() |>
+  prop.table()
 death_rows <- list()
 for (c_all in CYCLES) {
   rows <- nhanes[nhanes$cycle == c_all, ]
+  # tapply() takes the mean death rate within each age x sex group
   rates <- tapply(X = rows$death_3y, INDEX = rows$age_sex, FUN = mean)
   death_rows[[length(death_rows) + 1]] <- data.frame(
     cycle = c_all, crude_rate = mean(rows$death_3y),
     standardized_rate = sum(standard_mix[names(rates)] * rates))
 }
-death_table <- do.call(what = rbind, args = death_rows)
+death_table <- dplyr::bind_rows(death_rows)
 print(death_table, digits = 3)
 readr::write_csv(x = death_table, file = file.path(path_tables, "n05_standardized_deaths.csv"))
 
 # ---- D: which inputs moved the risk score? -----------------------------------
-coefficients <- as.matrix(coef(object = lasso_fit$model, s = "lambda.min"))[-1, 1]
+coefficient_matrix <- coef(object = lasso_fit$model, s = "lambda.min") |>
+  as.matrix()
+# [-1, 1] drops the intercept row and keeps the one column of coefficients
+coefficients <- coefficient_matrix[-1, 1]
 shift_rows <- list()
 for (c_new in LATER) {
   rows <- nhanes[nhanes$cycle == c_new, ]
-  x_new <- apply_scaler(x = transform_predictors(data = rows), scaler = lasso_fit$scaler)
+  x_new <- rows |>
+    transform_predictors(data = _) |>
+    apply_scaler(x = _, scaler = lasso_fit$scaler)
   mean_change <- colMeans(x_new)   # training means are 0 after scaling
   contribution <- coefficients[names(mean_change)] * mean_change
   shift_rows[[length(shift_rows) + 1]] <- data.frame(cycle = c_new, predictor = names(contribution),
@@ -111,20 +129,28 @@ for (c_new in LATER) {
                                                      mean_change_sd = mean_change,
                                                      contribution = contribution)
 }
-shift_table <- do.call(what = rbind, args = shift_rows)
+shift_table <- dplyr::bind_rows(shift_rows)
 readr::write_csv(x = shift_table, file = file.path(path_tables, "n05_score_shift.csv"))
 cat("\nTotal change in the linear predictor, and the 5 largest contributions:\n")
 for (c_new in LATER) {
-  s <- shift_table[shift_table$cycle == c_new, ]
-  s <- s[order(-abs(s$contribution)), ]
-  cat(c_new, "total", round(sum(s$contribution), 3), "|",
-      paste0(s$predictor[1:5], " ", round(s$contribution[1:5], 3), collapse = ", "), "\n")
+  one_cycle <- shift_table |>
+    dplyr::filter(cycle == c_new) |>
+    dplyr::arrange(dplyr::desc(abs(contribution)))
+  top_five <- one_cycle[1:5, ]
+  cat(c_new, "total", round(sum(one_cycle$contribution), 3), "|",
+      paste0(top_five$predictor, " ", round(top_five$contribution, 3), collapse = ", "), "\n")
 }
 
-top_predictors <- names(sort(tapply(X = abs(shift_table$contribution), INDEX = shift_table$predictor,
-                                    FUN = max), decreasing = TRUE))[1:8]
-plot_df <- shift_table[shift_table$predictor %in% top_predictors, ]
-plot_df$year <- cycle_year(cycle_label = plot_df$cycle)
+# The 8 predictors with the largest contribution in any later cycle
+top_predictors <- shift_table |>
+  dplyr::group_by(predictor) |>
+  dplyr::summarise(largest = max(abs(contribution))) |>
+  dplyr::arrange(dplyr::desc(largest)) |>
+  utils::head(n = 8) |>
+  dplyr::pull(predictor)
+plot_df <- shift_table |>
+  dplyr::filter(predictor %in% top_predictors) |>
+  dplyr::mutate(year = cycle_year(cycle_label = cycle))
 figure_shift <- ggplot2::ggplot(data = plot_df,
                                 mapping = ggplot2::aes(x = year, y = contribution, colour = predictor)) +
   ggplot2::geom_hline(yintercept = 0, colour = "grey50") +
