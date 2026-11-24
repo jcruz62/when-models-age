@@ -75,7 +75,10 @@ when-models-age/
 │   ├── n08_early_warning.R      # rolling-origin time to failure, Kaplan–Meier
 │   ├── n09_figures.R            # sample-mix figure
 │   ├── n10_course_methods.R     # ROC, confusion matrix, bootstrap, ridge/LDA/KNN, tree, PCA, k-means
-│   └── run_all.R                # runs n01–n10 in order and saves sessionInfo()
+│   ├── n11_app_bundle.R         # saves the model used by the Shiny app
+│   └── run_all.R                # runs n01–n11 in order and saves sessionInfo()
+├── app/
+│   └── app.R                    # interactive Shiny app
 ├── data/
 │   ├── raw/                     # downloaded NHANES files (git-ignored)
 │   └── processed/               # .rds files made by the scripts (git-ignored)
@@ -95,6 +98,23 @@ when-models-age/
    source("R/run_all.R")
    ```
    The first run installs any missing packages and downloads about 100 MB from cdc.gov. The whole pipeline takes about 50 minutes; `n08` is the slowest.
+
+## Interactive app
+
+`app/app.R` is an R Shiny app for exploring the results. After the pipeline has run (it needs `outputs/tables/` and `data/processed/app_bundle.rds` from `n11`), open it with:
+
+```r
+shiny::runApp(appDir = "app")
+```
+
+| Tab | What it shows |
+|---|---|
+| Timeline | AUC and observed/expected deaths by cycle, for each model |
+| Alarms | Each alarm rule as a diagnostic test of model failure (confusion matrix) |
+| Why | Which blood tests shifted, how that moved predicted risk, and the sample mix |
+| Fixes | Observed/expected and AUC after recalibration, retraining or lab correction |
+| Time to failure | Kaplan–Meier curve of how long models stay reliable |
+| Try it | Add a measurement error to any blood test and watch AUC, O/E and both alarms react |
 
 ## Methods (PHB 227 tie-ins)
 

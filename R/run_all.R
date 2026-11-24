@@ -16,7 +16,8 @@ scripts_in_order <- c(
   "n07_fixes.R",             # lab correction, recalibration, retraining
   "n08_early_warning.R",     # rolling-origin time to failure (slowest)
   "n09_figures.R",           # sample-mix figure
-  "n10_course_methods.R"     # course-method diagnostics (ROC, PCA, k-means...)
+  "n10_course_methods.R",    # course-method diagnostics (ROC, PCA, k-means...)
+  "n11_app_bundle.R"         # saves the model the Shiny app's "Try it" tab uses
 )
 
 for (script_name in scripts_in_order) {
