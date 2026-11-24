@@ -47,16 +47,16 @@ for (c_new in LATER) {
       expected_deaths = sum(risk))
   }
 }
-results <- dplyr::bind_rows(result_rows)
+results <- bind_rows(result_rows)
 lasso_validation <- results |>
-  dplyr::filter(model == "lasso", period == "validate")
+  filter(model == "lasso", period == "validate")
 validation_auc <- mean(lasso_validation$auc)
 harm_cutoff <- validation_auc - 0.05
 results$harmful <- results$auc < harm_cutoff
 results$miscalibrated <- results$observed_expected < 0.8 | results$observed_expected > 1.25
 cat("Lasso mean validation AUC:", round(validation_auc, 3), " harm cutoff:", round(harm_cutoff, 3), "\n")
 print(results, digits = 3)
-readr::write_csv(x = results, file = file.path(path_tables, "n04_final_test.csv"))
+write_csv(x = results, file = file.path(path_tables, "n04_final_test.csv"))
 
 # ---- 2. Monitoring on the 5 later cycles --------------------------------------
 train_x <- transform_predictors(data = train_df)[, BIOMARKERS]
@@ -89,9 +89,9 @@ for (c_new in LATER) {
     mean_predicted_risk = mean(new_risk), observed_death_rate = mean(rows$death_3y),
     lasso_auc = lasso_row$auc, harmful = lasso_row$harmful, miscalibrated = lasso_row$miscalibrated)
 }
-monitoring <- dplyr::bind_rows(monitor_rows)
+monitoring <- bind_rows(monitor_rows)
 print(monitoring, digits = 3)
-readr::write_csv(x = monitoring, file = file.path(path_tables, "n04_monitoring.csv"))
+write_csv(x = monitoring, file = file.path(path_tables, "n04_monitoring.csv"))
 for (rule in c("drift_alarm", "adjusted_alarm", "output_alarm", "two_step_alert")) {
   fired <- monitoring[[rule]]
   harmful <- monitoring$harmful
@@ -109,32 +109,32 @@ for (rule in c("drift_alarm", "adjusted_alarm", "output_alarm", "two_step_alert"
 # ---- 3. Figures -----------------------------------------------------------------
 results$year <- cycle_year(cycle_label = results$cycle)
 lasso_results <- results |>
-  dplyr::filter(model == "lasso")
-figure_auc <- ggplot2::ggplot(data = results, mapping = ggplot2::aes(x = year, y = auc, colour = model)) +
-  ggplot2::annotate(geom = "rect", xmin = 2011.4, xmax = Inf, ymin = -Inf, ymax = Inf, alpha = 0.08) +
-  ggplot2::geom_hline(yintercept = harm_cutoff, linetype = "dashed", colour = "grey40") +
-  ggplot2::geom_errorbar(data = lasso_results,
-                         mapping = ggplot2::aes(ymin = auc_low, ymax = auc_high), width = 0.3) +
-  ggplot2::geom_line(linewidth = 1) +
-  ggplot2::geom_point(size = 2.5) +
-  ggplot2::scale_y_continuous(limits = c(0.4, 1)) +
-  ggplot2::labs(title = "NHANES: AUC for 3-year death, models trained on 1999-2006",
-                subtitle = "Shaded = test cycles (scored once); dashed line = harm cutoff; bars = lasso 95% CI",
-                x = "Cycle (middle year)", y = "AUC", colour = "Model") +
-  ggplot2::theme_minimal()
-ggplot2::ggsave(filename = file.path(path_figures, "n04_auc.png"), plot = figure_auc,
-                width = 8, height = 5, dpi = 150)
+  filter(model == "lasso")
+figure_auc <- ggplot(data = results, mapping = aes(x = year, y = auc, colour = model)) +
+  annotate(geom = "rect", xmin = 2011.4, xmax = Inf, ymin = -Inf, ymax = Inf, alpha = 0.08) +
+  geom_hline(yintercept = harm_cutoff, linetype = "dashed", colour = "grey40") +
+  geom_errorbar(data = lasso_results,
+                mapping = aes(ymin = auc_low, ymax = auc_high), width = 0.3) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2.5) +
+  scale_y_continuous(limits = c(0.4, 1)) +
+  labs(title = "NHANES: AUC for 3-year death, models trained on 1999-2006",
+       subtitle = "Shaded = test cycles (scored once); dashed line = harm cutoff; bars = lasso 95% CI",
+       x = "Cycle (middle year)", y = "AUC", colour = "Model") +
+  theme_minimal()
+ggsave(filename = file.path(path_figures, "n04_auc.png"), plot = figure_auc,
+       width = 8, height = 5, dpi = 150)
 
-figure_cal <- ggplot2::ggplot(data = lasso_results,
-                              mapping = ggplot2::aes(x = year, y = observed_expected)) +
-  ggplot2::annotate(geom = "rect", xmin = -Inf, xmax = Inf, ymin = 0.8, ymax = 1.25, alpha = 0.10, fill = "#2F6F8F") +
-  ggplot2::geom_hline(yintercept = 1, linetype = "dashed", colour = "grey40") +
-  ggplot2::geom_line(linewidth = 1, colour = "#14213D") +
-  ggplot2::geom_point(size = 3, colour = "#14213D") +
-  ggplot2::scale_y_continuous(limits = c(0, 2)) +
-  ggplot2::labs(title = "Lasso calibration: observed / expected deaths",
-                subtitle = "1 = predicted deaths match observed; shaded band = 0.8-1.25",
-                x = "Cycle (middle year)", y = "Observed / expected") +
-  ggplot2::theme_minimal()
-ggplot2::ggsave(filename = file.path(path_figures, "n04_calibration.png"), plot = figure_cal,
-                width = 8, height = 4.5, dpi = 150)
+figure_cal <- ggplot(data = lasso_results,
+                     mapping = aes(x = year, y = observed_expected)) +
+  annotate(geom = "rect", xmin = -Inf, xmax = Inf, ymin = 0.8, ymax = 1.25, alpha = 0.10, fill = "#2F6F8F") +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey40") +
+  geom_line(linewidth = 1, colour = "#14213D") +
+  geom_point(size = 3, colour = "#14213D") +
+  scale_y_continuous(limits = c(0, 2)) +
+  labs(title = "Lasso calibration: observed / expected deaths",
+       subtitle = "1 = predicted deaths match observed; shaded band = 0.8-1.25",
+       x = "Cycle (middle year)", y = "Observed / expected") +
+  theme_minimal()
+ggsave(filename = file.path(path_figures, "n04_calibration.png"), plot = figure_cal,
+       width = 8, height = 4.5, dpi = 150)

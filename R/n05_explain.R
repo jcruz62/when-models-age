@@ -89,9 +89,9 @@ for (c_new in LATER) {
     auc_labs_corrected = auc_of(outcome = rows$death_3y, risk = risk_corrected),
     oe_labs_corrected = observed_expected(outcome = rows$death_3y, risk = risk_corrected))
 }
-counter_table <- dplyr::bind_rows(counter_rows)
+counter_table <- bind_rows(counter_rows)
 print(counter_table, digits = 3)
-readr::write_csv(x = counter_table, file = file.path(path_tables, "n05_counterfactual.csv"))
+write_csv(x = counter_table, file = file.path(path_tables, "n05_counterfactual.csv"))
 
 # ---- C: age x sex standardized 3-year death rate ----------------------------
 nhanes$age_sex <- interaction(nhanes$age_group, nhanes$female, drop = TRUE)
@@ -107,9 +107,9 @@ for (c_all in CYCLES) {
     cycle = c_all, crude_rate = mean(rows$death_3y),
     standardized_rate = sum(standard_mix[names(rates)] * rates))
 }
-death_table <- dplyr::bind_rows(death_rows)
+death_table <- bind_rows(death_rows)
 print(death_table, digits = 3)
-readr::write_csv(x = death_table, file = file.path(path_tables, "n05_standardized_deaths.csv"))
+write_csv(x = death_table, file = file.path(path_tables, "n05_standardized_deaths.csv"))
 
 # ---- D: which inputs moved the risk score? -----------------------------------
 coefficient_matrix <- coef(object = lasso_fit$model, s = "lambda.min") |>
@@ -129,13 +129,13 @@ for (c_new in LATER) {
                                                      mean_change_sd = mean_change,
                                                      contribution = contribution)
 }
-shift_table <- dplyr::bind_rows(shift_rows)
-readr::write_csv(x = shift_table, file = file.path(path_tables, "n05_score_shift.csv"))
+shift_table <- bind_rows(shift_rows)
+write_csv(x = shift_table, file = file.path(path_tables, "n05_score_shift.csv"))
 cat("\nTotal change in the linear predictor, and the 5 largest contributions:\n")
 for (c_new in LATER) {
   one_cycle <- shift_table |>
-    dplyr::filter(cycle == c_new) |>
-    dplyr::arrange(dplyr::desc(abs(contribution)))
+    filter(cycle == c_new) |>
+    arrange(desc(abs(contribution)))
   top_five <- one_cycle[1:5, ]
   cat(c_new, "total", round(sum(one_cycle$contribution), 3), "|",
       paste0(top_five$predictor, " ", round(top_five$contribution, 3), collapse = ", "), "\n")
@@ -143,22 +143,22 @@ for (c_new in LATER) {
 
 # The 8 predictors with the largest contribution in any later cycle
 top_predictors <- shift_table |>
-  dplyr::group_by(predictor) |>
-  dplyr::summarise(largest = max(abs(contribution))) |>
-  dplyr::arrange(dplyr::desc(largest)) |>
-  utils::head(n = 8) |>
-  dplyr::pull(predictor)
+  group_by(predictor) |>
+  summarise(largest = max(abs(contribution))) |>
+  arrange(desc(largest)) |>
+  head(n = 8) |>
+  pull(predictor)
 plot_df <- shift_table |>
-  dplyr::filter(predictor %in% top_predictors) |>
-  dplyr::mutate(year = cycle_year(cycle_label = cycle))
-figure_shift <- ggplot2::ggplot(data = plot_df,
-                                mapping = ggplot2::aes(x = year, y = contribution, colour = predictor)) +
-  ggplot2::geom_hline(yintercept = 0, colour = "grey50") +
-  ggplot2::geom_line(linewidth = 1) +
-  ggplot2::geom_point(size = 2) +
-  ggplot2::labs(title = "Which inputs moved the lasso's risk score? (log-odds change vs 1999-2006)",
-                subtitle = "Contribution = coefficient x average change of the standardized predictor",
-                x = "Cycle (middle year)", y = "Change in log-odds", colour = "Predictor") +
-  ggplot2::theme_minimal()
-ggplot2::ggsave(filename = file.path(path_figures, "n05_score_shift.png"), plot = figure_shift,
-                width = 8, height = 5, dpi = 150)
+  filter(predictor %in% top_predictors) |>
+  mutate(year = cycle_year(cycle_label = cycle))
+figure_shift <- ggplot(data = plot_df,
+                       mapping = aes(x = year, y = contribution, colour = predictor)) +
+  geom_hline(yintercept = 0, colour = "grey50") +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2) +
+  labs(title = "Which inputs moved the lasso's risk score? (log-odds change vs 1999-2006)",
+       subtitle = "Contribution = coefficient x average change of the standardized predictor",
+       x = "Cycle (middle year)", y = "Change in log-odds", colour = "Predictor") +
+  theme_minimal()
+ggsave(filename = file.path(path_figures, "n05_score_shift.png"), plot = figure_shift,
+       width = 8, height = 5, dpi = 150)

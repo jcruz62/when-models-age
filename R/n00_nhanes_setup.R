@@ -17,7 +17,7 @@ VALIDATE_CYCLES <- CYCLES[5:6]
 TEST_CYCLES <- CYCLES[7:9]
 # case_when() checks each condition in order and uses the first one that is TRUE
 nhanes <- nhanes |>
-  dplyr::mutate(period = dplyr::case_when(
+  mutate(period = case_when(
     cycle %in% TRAIN_CYCLES    ~ "train",
     cycle %in% VALIDATE_CYCLES ~ "validate",
     cycle %in% TEST_CYCLES     ~ "test"

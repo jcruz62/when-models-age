@@ -91,17 +91,17 @@ for (c_test in TEST_CYCLES) {
   }
   cat(c_test, "done\n")
 }
-fix_table <- dplyr::bind_rows(fix_rows) |>
-  dplyr::mutate(abs_log_oe = abs(log(observed_expected)))
+fix_table <- bind_rows(fix_rows) |>
+  mutate(abs_log_oe = abs(log(observed_expected)))
 print(fix_table, digits = 3)
-readr::write_csv(x = fix_table, file = file.path(path_tables, "n07_fixes.csv"))
+write_csv(x = fix_table, file = file.path(path_tables, "n07_fixes.csv"))
 
 summary_table <- fix_table |>
-  dplyr::group_by(method, needs_labels) |>
-  dplyr::summarise(
+  group_by(method, needs_labels) |>
+  summarise(
     mean_auc = mean(auc), min_oe = min(observed_expected), max_oe = max(observed_expected),
     mean_abs_log_oe = mean(abs_log_oe), .groups = "drop"
   ) |>
-  dplyr::arrange(mean_abs_log_oe)
+  arrange(mean_abs_log_oe)
 print(as.data.frame(summary_table), digits = 3)
-readr::write_csv(x = summary_table, file = file.path(path_tables, "n07_fixes_summary.csv"))
+write_csv(x = summary_table, file = file.path(path_tables, "n07_fixes_summary.csv"))

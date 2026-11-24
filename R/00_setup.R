@@ -8,8 +8,11 @@
 # so if you change a setting here, it changes everywhere.
 #
 # Code style used in every script:
+#   - Everyday tidyverse functions (dplyr, tidyr, ggplot2, readr) are written
+#     plain: filter(), mutate(), ggplot(). Modelling packages keep their name in
+#     front, e.g. glmnet::cv.glmnet(), so it's clear where each one comes from.
 #   - The native pipe |> passes the left side into the next function:
-#       data |> dplyr::filter(age >= 20)   is the same as   dplyr::filter(data, age >= 20)
+#       data |> filter(age >= 20)   is the same as   filter(data, age >= 20)
 #     For our own functions we name the argument and mark the spot with "_":
 #       rows |> transform_predictors(data = _)
 #   - Loops and if / else are written out in full, and every argument is named.
@@ -23,11 +26,8 @@
 # The loop installs any that are missing, then loads them with library().
 
 required_packages <- c(
+  # Modelling and statistics packages: always called as package::function()
   "here",          # builds file paths from the project root (no setwd needed)
-  "dplyr",         # data wrangling: filter(), mutate(), group_by(), summarise()
-  "tidyr",         # reshaping: pivot_longer(), pivot_wider()
-  "readr",         # write_csv() for saving tables
-  "ggplot2",       # plots
   "glmnet",        # lasso / ridge logistic regression (ch 6)
   "class",         # knn() (ch 2, 4)
   "rpart",         # decision trees (ch 8)
@@ -37,7 +37,15 @@ required_packages <- c(
   "MASS",          # lda() linear discriminant analysis (ch 4)
   "rpart.plot",    # drawing the decision tree (ch 8)
   "survival",      # Kaplan-Meier time-to-failure curves
-  "foreign"        # read.xport() for the NHANES .XPT files
+  "foreign",       # read.xport() for the NHANES .XPT files
+  # Everyday tidyverse packages: called without a prefix (filter(), ggplot()).
+  # They are loaded LAST on purpose: when two packages share a function name,
+  # the one loaded last wins. MASS also has a select(), so loading dplyr after
+  # it makes select() mean dplyr's version.
+  "readr",         # write_csv() for saving tables
+  "tidyr",         # reshaping: pivot_wider()
+  "ggplot2",       # plots
+  "dplyr"          # data wrangling: filter(), mutate(), group_by(), summarise()
 )
 
 for (package_name in required_packages) {

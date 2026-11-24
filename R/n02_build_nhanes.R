@@ -128,7 +128,7 @@ for (i in seq_len(nrow(cycles))) {
   cat(cycles$cycle[i], ":", nrow(one), "participants\n")
 }
 # bind_rows() stacks the 9 cycle tables on top of each other
-all_people <- dplyr::bind_rows(rows)
+all_people <- bind_rows(rows)
 
 BIOMARKERS <- c(names(CHEM), names(RENAMED), names(CBC))
 
@@ -150,7 +150,7 @@ for (label in names(inclusion_conditions)) {
   keep <- keep & inclusion_conditions[[label]]
   steps[[label]] <- data.frame(step = label, remaining = sum(keep))
 }
-print(dplyr::bind_rows(steps))
+print(bind_rows(steps))
 
 nhanes <- all_people[keep, ]
 nhanes$death_3y <- as.integer(nhanes$mortstat == 1 & nhanes$permth_exm <= 36)
@@ -162,9 +162,9 @@ cat("Minimum follow-up among survivors (months):",
     min(nhanes$permth_exm[nhanes$mortstat == 0], na.rm = TRUE), "\n")
 
 by_cycle <- nhanes |>
-  dplyr::group_by(cycle) |>
-  dplyr::summarise(
-    n = dplyr::n(), deaths_3y = sum(death_3y), death_rate = mean(death_3y),
+  group_by(cycle) |>
+  summarise(
+    n = n(), deaths_3y = sum(death_3y), death_rate = mean(death_3y),
     mean_age = mean(age), share_female = mean(female),
     share_mexican_american = mean(race_eth == "Mexican American"),
     share_nh_black = mean(race_eth == "NH Black"),
@@ -173,7 +173,7 @@ by_cycle <- nhanes |>
     .groups = "drop"
   )
 print(as.data.frame(by_cycle), digits = 3)
-readr::write_csv(x = by_cycle, file = file.path(path_tables, "n02_cohort_by_cycle.csv"))
+write_csv(x = by_cycle, file = file.path(path_tables, "n02_cohort_by_cycle.csv"))
 
 attr(nhanes, "biomarkers") <- BIOMARKERS
 saveRDS(object = nhanes, file = file.path(path_processed_data, "nhanes.rds"))

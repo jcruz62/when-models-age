@@ -84,9 +84,9 @@ for (t in ORIGINS) {
   }
   cat("origin", t, "done\n")
 }
-pairs <- dplyr::bind_rows(pair_rows) |>
-  dplyr::mutate(failed = harmful | miscalibrated) |>
-  dplyr::arrange(origin, cycle_index)
+pairs <- bind_rows(pair_rows) |>
+  mutate(failed = harmful | miscalibrated) |>
+  arrange(origin, cycle_index)
 # The next cycle's outcome for the same timeline
 pairs$next_failed <- NA
 for (r in seq_len(nrow(pairs))) {
@@ -97,7 +97,7 @@ for (r in seq_len(nrow(pairs))) {
 }
 print(pairs[, c("origin", "cycle", "cutoff", "auc", "observed_expected", "harmful", "miscalibrated",
                 "drift_ratio", "adjusted_ratio", "output_ratio", "risk_change")], digits = 3)
-readr::write_csv(x = pairs, file = file.path(path_tables, "n08_pairs.csv"))
+write_csv(x = pairs, file = file.path(path_tables, "n08_pairs.csv"))
 cat("\nPairs:", nrow(pairs), " harmful:", sum(pairs$harmful), " miscalibrated:", sum(pairs$miscalibrated), "\n")
 
 # ---- Signals: false firing and next-cycle prediction -------------------------
@@ -124,9 +124,9 @@ signal_rows[[length(signal_rows) + 1]] <- data.frame(
   auc_failed_now = signal_auc(signal = abs(pairs$risk_change), outcome = pairs$failed),
   auc_next_failure = signal_auc(signal = abs(eligible$risk_change), outcome = eligible$next_failed),
   eligible_pairs = nrow(eligible), next_failures = sum(eligible$next_failed))
-signal_table <- dplyr::bind_rows(signal_rows)
+signal_table <- bind_rows(signal_rows)
 print(signal_table, digits = 3)
-readr::write_csv(x = signal_table, file = file.path(path_tables, "n08_signals.csv"))
+write_csv(x = signal_table, file = file.path(path_tables, "n08_signals.csv"))
 
 # ---- Kaplan-Meier: years to first failure -----------------------------------
 survival_rows <- list()
@@ -142,9 +142,9 @@ for (t in ORIGINS) {
     }
   }
 }
-survival_df <- dplyr::bind_rows(survival_rows)
+survival_df <- bind_rows(survival_rows)
 print(survival_df)
-readr::write_csv(x = survival_df, file = file.path(path_tables, "n08_survival.csv"))
+write_csv(x = survival_df, file = file.path(path_tables, "n08_survival.csv"))
 
 km_rows <- list()
 for (event in c("harmful", "miscalibrated", "failed")) {
@@ -155,18 +155,18 @@ for (event in c("harmful", "miscalibrated", "failed")) {
   km_rows[[length(km_rows) + 1]] <- data.frame(event_type = event, years = c(0, km$time),
                                                still_reliable = c(1, km$surv))
 }
-km_df <- dplyr::bind_rows(km_rows)
+km_df <- bind_rows(km_rows)
 km_df$event_type <- factor(x = km_df$event_type, levels = c("harmful", "miscalibrated", "failed"),
                            labels = c("AUC below cutoff", "Calibration off (O/E outside 0.8-1.25)",
                                       "Either"))
-figure_km <- ggplot2::ggplot(data = km_df,
-                             mapping = ggplot2::aes(x = years, y = still_reliable, colour = event_type)) +
-  ggplot2::geom_step(linewidth = 1) +
-  ggplot2::scale_y_continuous(limits = c(0, 1)) +
-  ggplot2::labs(title = "How long does a mortality model stay reliable? (7 lasso timelines)",
-                subtitle = "Kaplan-Meier: share of models not yet failed, by years since the end of training",
-                x = "Years since end of training", y = "Share still reliable", colour = NULL) +
-  ggplot2::theme_minimal() +
-  ggplot2::theme(legend.position = "bottom")
-ggplot2::ggsave(filename = file.path(path_figures, "n08_time_to_failure.png"), plot = figure_km,
-                width = 8, height = 5, dpi = 150)
+figure_km <- ggplot(data = km_df,
+                    mapping = aes(x = years, y = still_reliable, colour = event_type)) +
+  geom_step(linewidth = 1) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(title = "How long does a mortality model stay reliable? (7 lasso timelines)",
+       subtitle = "Kaplan-Meier: share of models not yet failed, by years since the end of training",
+       x = "Years since end of training", y = "Share still reliable", colour = NULL) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+ggsave(filename = file.path(path_figures, "n08_time_to_failure.png"), plot = figure_km,
+       width = 8, height = 5, dpi = 150)

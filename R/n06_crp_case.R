@@ -63,11 +63,11 @@ missing_rows <- nhanes[nhanes$cycle %in% c("2011-2012", "2013-2014"), ]
 missing_rows$crp <- training_median_crp
 out[[4]] <- score_scenario(rows = missing_rows, label = "2011-2014, CRP missing -> training median")
 
-crp_table <- dplyr::bind_rows(out)
+crp_table <- bind_rows(out)
 print(crp_table, digits = 3)
 # How the median-KS alarm sees the 10x unit error: CRP is 1 of 44 tests, so
 # the median over tests barely moves even when CRP alone has D = 0.6.
-readr::write_csv(x = crp_table, file = file.path(path_tables, "n06_crp_case.csv"))
+write_csv(x = crp_table, file = file.path(path_tables, "n06_crp_case.csv"))
 
 # Same people (2015-16), the lasso WITHOUT CRP, for comparison
 PREDICTORS <- PREDICTORS_WITHOUT_CRP

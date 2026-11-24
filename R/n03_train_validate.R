@@ -44,9 +44,9 @@ for (model_name in MODELS) {
     leave_cycle_out_auc = auc_of(outcome = train_df$death_3y, risk = risk_cycle))
   cat(model_name, "CV done\n")
 }
-cv_table <- dplyr::bind_rows(cv_rows)
+cv_table <- bind_rows(cv_rows)
 print(cv_table, digits = 3)
-readr::write_csv(x = cv_table, file = file.path(path_tables, "n03_cv.csv"))
+write_csv(x = cv_table, file = file.path(path_tables, "n03_cv.csv"))
 
 # ---- 2. Validation cycles -----------------------------------------------------
 fits <- list()
@@ -65,13 +65,13 @@ for (c_val in VALIDATE_CYCLES) {
       observed_expected = observed_expected(outcome = rows$death_3y, risk = risk))
   }
 }
-validation_table <- dplyr::bind_rows(validation_rows)
+validation_table <- bind_rows(validation_rows)
 print(validation_table, digits = 3)
-readr::write_csv(x = validation_table, file = file.path(path_tables, "n03_validation.csv"))
+write_csv(x = validation_table, file = file.path(path_tables, "n03_validation.csv"))
 cat("\nMean validation AUC by model:\n")
 validation_table |>
-  dplyr::group_by(model) |>
-  dplyr::summarise(mean_auc = round(mean(auc), 3)) |>
+  group_by(model) |>
+  summarise(mean_auc = round(mean(auc), 3)) |>
   print()
 if ("lasso" %in% MODELS) {
   coefs <- as.matrix(coef(object = fits$lasso$model, s = "lambda.min"))
@@ -111,17 +111,17 @@ for (c_new in c(VALIDATE_CYCLES, TEST_CYCLES)) {
   }
   cat(c_new, "drift done\n")
 }
-drift_table <- dplyr::bind_rows(drift_rows)
+drift_table <- bind_rows(drift_rows)
 print(drift_table, digits = 3)
-readr::write_csv(x = drift_table, file = file.path(path_tables, "n03_drift.csv"))
-marker_table <- dplyr::bind_rows(marker_rows)
-readr::write_csv(x = marker_table, file = file.path(path_tables, "n03_marker_drift.csv"))
+write_csv(x = drift_table, file = file.path(path_tables, "n03_drift.csv"))
+marker_table <- bind_rows(marker_rows)
+write_csv(x = marker_table, file = file.path(path_tables, "n03_marker_drift.csv"))
 cat("\nLargest adjusted drift per cycle (top 4 markers):\n")
 for (c_new in unique(marker_table$cycle)) {
   top_markers <- marker_table |>
-    dplyr::filter(cycle == c_new) |>
-    dplyr::arrange(dplyr::desc(adjusted_d)) |>
-    utils::head(n = 4)
+    filter(cycle == c_new) |>
+    arrange(desc(adjusted_d)) |>
+    head(n = 4)
   cat(c_new, ":", paste0(top_markers$marker, " ", round(top_markers$adjusted_d, 2), collapse = ", "), "\n")
 }
 
@@ -136,17 +136,17 @@ all_x <- apply_scaler(x = all_biomarkers, scaler = scaler)
 # %*% is matrix multiplication: each person's scores on PC1 and PC2
 scores <- data.frame(all_x %*% pca$rotation[, 1:2], cycle = nhanes$cycle)
 cycle_means <- scores |>
-  dplyr::group_by(cycle) |>
-  dplyr::summarise(PC1 = mean(PC1), PC2 = mean(PC2), .groups = "drop") |>
-  dplyr::mutate(year = cycle_year(cycle_label = cycle))
-figure_pca <- ggplot2::ggplot(data = cycle_means, mapping = ggplot2::aes(x = PC1, y = PC2)) +
-  ggplot2::geom_path(colour = "grey60") +
-  ggplot2::geom_point(mapping = ggplot2::aes(colour = year), size = 4) +
-  ggplot2::geom_text(mapping = ggplot2::aes(label = cycle), nudge_y = 0.06, size = 3) +
-  ggplot2::scale_colour_viridis_c() +
-  ggplot2::labs(title = "Average blood-test profile of each NHANES cycle (PCA fit on 1999-2006)",
-                subtitle = paste0("PC1 ", round(100 * share[1]), "%, PC2 ", round(100 * share[2]),
-                                  "% of training variance"), colour = "Year") +
-  ggplot2::theme_minimal()
-ggplot2::ggsave(filename = file.path(path_figures, "n03_pca.png"), plot = figure_pca,
-                width = 8, height = 5.5, dpi = 150)
+  group_by(cycle) |>
+  summarise(PC1 = mean(PC1), PC2 = mean(PC2), .groups = "drop") |>
+  mutate(year = cycle_year(cycle_label = cycle))
+figure_pca <- ggplot(data = cycle_means, mapping = aes(x = PC1, y = PC2)) +
+  geom_path(colour = "grey60") +
+  geom_point(mapping = aes(colour = year), size = 4) +
+  geom_text(mapping = aes(label = cycle), nudge_y = 0.06, size = 3) +
+  scale_colour_viridis_c() +
+  labs(title = "Average blood-test profile of each NHANES cycle (PCA fit on 1999-2006)",
+       subtitle = paste0("PC1 ", round(100 * share[1]), "%, PC2 ", round(100 * share[2]),
+                         "% of training variance"), colour = "Year") +
+  theme_minimal()
+ggsave(filename = file.path(path_figures, "n03_pca.png"), plot = figure_pca,
+       width = 8, height = 5.5, dpi = 150)
