@@ -1,109 +1,118 @@
 # When Models Age
 
-**Detecting misleading drift alerts and evaluating machine learning reliability over time**
+**Does a blood-test death-risk model still work years later, and can we tell when it stops working?**
 
-PHB 227 (Statistical Learning & Multivariate Analysis), UC San Diego, Fall 2026 · Jade Cruz
+PHB 227 (Statistical Learning & Multivariate Analysis), UC San Diego, Fall 2026 · Jade Cruz and Yiyi (Chloe)
 
 ---
 
 ## The question
 
-Detecting that data has changed is not the same as showing that a model has become less accurate.
+Detecting that data has changed is not the same as showing that a prediction model has become less accurate.
 
-> **Main research question:** Can statistical monitoring methods tell apart changes that really hurt model performance from changes that only set off misleading drift alerts?
+> **Main research question:** Can statistical monitoring distinguish input changes that genuinely harm a clinical risk model from changes that produce misleading drift alerts?
 
-| ID | Question |
+| ID | Hypothesis |
 |---|---|
-| RQ1 | How does classification performance change across chronological batches? |
-| RQ2 | How often do drift indicators alert without a meaningful drop in performance? |
-| RQ3 | Can changes in gas mix or concentration explain apparent accuracy changes? |
-| RQ4 | Can standardized metrics and prediction-aware monitoring make alerts easier to interpret? |
-| RQ5 *(extension)* | Does retraining triggered by monitoring beat fixed or scheduled retraining? |
+| H1 | A model trained on 1999–2006 discriminates (AUC) and calibrates (observed/expected deaths) worse in later cycles. |
+| H2 | A label-free drift alarm on the blood tests fires in cycles where the model still performs well. |
+| H3 | Changes in who was sampled and in how labs measured explain part of any performance change. |
+| H4 | Checking the model's own predicted risks gives fewer false alarms than checking its inputs. |
+| Exploratory | Which fixes restore performance; how long a model stays reliable (time to failure). |
 
 ## Data
 
-[UCI Gas Sensor Array Drift at Different Concentrations](https://archive.ics.uci.edu/dataset/270/gas+sensor+array+drift+dataset+at+different+concentrations): 13,910 measurements from 16 metal-oxide sensors (128 features), 6 gases, 10 batches collected over about 36 months at UCSD.
+[NHANES](https://wwwn.cdc.gov/nchs/nhanes/) (CDC/NCHS), 9 two-year cycles from 1999–2000 to 2015–2016, linked to the [NCHS 2019 public-use Linked Mortality Files](https://www.cdc.gov/nchs/data-linkage/mortality-public.htm) (deaths through Dec 31, 2019).
 
-The raw data is **not** stored in this repo. To download it, follow [`data/raw/README.md`](data/raw/README.md).
+- **Sample:** 39,364 examined adults aged 20–79 with all 43 blood tests; 900 deaths within 3 years (2.3%).
+- **Outcome:** death within 36 months of the exam.
+- **Predictors:** age, sex and 43 routine blood tests (23 chemistry, 20 blood count), in SI units; 16 skewed tests log-transformed.
+- **Known changes:** the 2011–12 Asian American oversample, lab analyzer changes across cycles, and CRP (missing 2011–2014, back in 2015–16 in different units).
 
-Known issues (details in `01_load_audit.R` output):
-- The gas mix changes a lot between batches, and toluene is missing from batches 3–5.
-- The batches are unevenly spaced in time, so plots use the month, not the batch number.
-- Concentrations shift between batches, which confounds "sensor aging."
-- UCI's per-gas count table has its gas columns in the wrong order. We trust the label codes in the files.
+The raw data is **not** stored in this repo. `R/n01_download_nhanes.R` downloads it from cdc.gov (see [`data/raw/README.md`](data/raw/README.md)).
 
 ## Evaluation design
 
-| Purpose | Batches | Rule |
-|---|---|---|
-| Setup A (performance-over-time curve) | train 1 → test 2–10 | No tuning on later batches |
-| Train | 1–6 | Fit scaling, PCA and models; internal CV only |
-| Validate | 7–8 | Choose the model; calibrate alert thresholds |
-| Final test | 9–10 | **Locked** until every choice is frozen (`06_final_test.R`) |
+| Purpose | Cycles | Adults (deaths) | Rule |
+|---|---|---|---|
+| Train | 1999–2006 | 15,160 (369) | Fit transforms, scaling, models and alarm thresholds; CV only |
+| Validate | 2007–2010 | 10,075 (230) | Choose the model (lasso) and the harm cutoff (AUC 0.820) |
+| Final test | 2011–2016 | 14,129 (301) | **Locked**: scored once, after the choices were committed in `n04_final_test.R` |
 
-All preprocessing (standardization, PCA) is fit on training rows only. A random 80/20 split is reported only as a comparator.
+- **Harmful:** lasso AUC more than 0.05 below its validation mean. **Miscalibrated:** observed/expected deaths outside 0.8–1.25.
+- **Input alarm:** median KS D across the 43 blood tests, against a size-matched 95th-percentile no-drift threshold.
+- **Output check:** KS test on the lasso's predicted risks. **Two-step alert:** both fire. (Deaths take 3 years to observe, so a labeled spot-check isn't possible.)
+
+## Main results
+
+| | Sensitivity (2 failed cycles) | Specificity (3 fine cycles) |
+|---|---|---|
+| Input alarm | 2/2 | **0/3** |
+| Two-step alert | 2/2 | **2/3** |
+
+- Lasso test AUC 0.82–0.86; 2011–12 was miscalibrated (O/E 0.79) and 2013–14 fell just below the harm cutoff.
+- The blood-test alarm fired every cycle; checking the model's own risk scores cut false alarms from 3 to 1.
+- Lab shifts (e.g. RDW) explained part of the calibration drift; re-weighting to the training sample mix barely changed anything.
+- Best fixes: retraining on all previous cycles or recalibrating the intercept. Kaplan–Meier: 86% of models still reliable at 4 years, 51% at 6.
+
+Every number comes from `outputs/tables/`.
 
 ## Repo structure
 
 ```
 when-models-age/
 ├── R/
-│   ├── 00_setup.R              # packages, paths, gas labels, batch timeline, split
-│   ├── utils.R                 # file reader, training-only scaler, metrics, bootstrap CI
-│   ├── 01_load_audit.R         # Phase 1: counts, gas mix, concentration → Table 1, Fig 1
-│   ├── 02_eda_pca.R            # PCA fit on training batches → Fig 2
-│   ├── 03_temporal_baseline.R  # RQ1: lasso + KNN over time vs random split → Fig 3, 4
-│   ├── 04_drift_monitoring.R   # RQ2: KS D (BH), domain-classifier AUC, calibrated threshold → Fig 5
-│   ├── 05_misleading_alerts.R  # RQ3–4: harmful vs misleading alerts (outline)
-│   ├── 06_final_test.R         # run once at the end on batches 9–10 (outline)
-│   └── run_all.R               # runs 01–04 in order and saves sessionInfo()
+│   ├── 00_setup.R               # packages, paths, seed
+│   ├── utils.R                  # training-only scaler
+│   ├── n00_nhanes_setup.R       # predictors, cycle split, model fitting, metrics, drift helpers
+│   ├── n01_download_nhanes.R    # download 9 cycles + mortality files from cdc.gov
+│   ├── n02_build_nhanes.R       # build the cohort and the 3-year death outcome
+│   ├── n03_train_validate.R     # training CV, validation, label-free drift checks, PCA
+│   ├── n04_final_test.R         # LOCKED final test + monitoring (H1, H2, H4)
+│   ├── n05_explain.R            # H3: re-weighting, lab-shift correction, standardization, score shift
+│   ├── n06_crp_case.R           # CRP unit-change case study
+│   ├── n07_fixes.R              # lab correction, recalibration, retraining
+│   ├── n08_early_warning.R      # rolling-origin time to failure, Kaplan–Meier
+│   ├── n09_figures.R            # sample-mix figure
+│   ├── n10_course_methods.R     # ROC, confusion matrix, bootstrap, ridge/LDA/KNN, tree, PCA, k-means
+│   └── run_all.R                # runs n01–n10 in order and saves sessionInfo()
 ├── data/
-│   ├── raw/                    # downloaded .dat files (git-ignored)
-│   └── processed/              # .rds files made by the scripts (git-ignored)
+│   ├── raw/                     # downloaded NHANES files (git-ignored)
+│   └── processed/               # .rds files made by the scripts (git-ignored)
 ├── outputs/
 │   ├── figures/
 │   └── tables/
-├── report/                     # course report draft
-└── python/                     # Portfolio+ port and Streamlit dashboard (after the course)
+├── report/                      # course report notes
+└── python/                      # planned Python port (after the course)
 ```
 
 ## How to run
 
 1. Install R (version 4.3 or later) and RStudio.
 2. Clone this repo and open `when-models-age.Rproj`.
-3. Download the data into `data/raw/` (see [`data/raw/README.md`](data/raw/README.md)).
-4. Run the scripts in order, or all at once:
+3. Run everything in order:
    ```r
    source("R/run_all.R")
    ```
-   The first time it runs, `00_setup.R` installs any missing packages.
+   The first run installs any missing packages and downloads about 100 MB from cdc.gov. The whole pipeline takes about 50 minutes; `n08` is the slowest.
 
 ## Methods (PHB 227 tie-ins)
 
 | Method | Chapter | Used for |
 |---|---|---|
-| Standardization (training-only) | 2, 6 | KNN, lasso, PCA |
-| KNN | 2, 4 | Distance-based baseline |
-| Lasso multinomial logistic regression | 4, 6 | Regularized linear classifier |
-| Cross-validation | 5 | Choosing λ and k inside the training data |
-| PCA | 10 | Exploring structure and visualizing drift |
-| Decision tree / random forest | 8 | Nonlinear baselines *(to add)* |
-| KS test + Benjamini–Hochberg | — | Feature-level drift effect sizes |
-| Domain-classifier AUC | 4–6 | Multivariate, label-free drift detector |
-
-## Status
-
-- [x] Repo structure and starter code
-- [ ] Phase 1: audit (run `01`)
-- [ ] Phase 2–3: models over time (`02`, `03`; add tree/RF)
-- [ ] Phase 4: drift monitoring (`04`)
-- [ ] Phase 5–6: misleading-alert analysis (`05`)
-- [ ] Final test (`06`) and report
-- [ ] Portfolio+: Python port and Streamlit "ML Reliability Lab"
+| Logistic regression, LDA | 4 | Baseline risk models |
+| ROC/AUC, confusion matrix | 4 | Discrimination; screening at the top 10% of risk |
+| KNN | 2, 4 | Distance-based model (k chosen by CV) |
+| Cross-validation, bootstrap | 5 | Tuning; random vs leave-one-cycle-out CV; AUC CIs |
+| Lasso and ridge logistic regression | 6 | Primary model and comparator |
+| Decision tree, random forest | 8 | Nonlinear models; variable importance |
+| PCA, k-means | 10 | Structure of the blood tests; drift in patient clusters |
+| KS test, size-matched thresholds | — | Label-free drift alarms |
+| Logistic recalibration, Kaplan–Meier | — | Fixes; time to model failure |
 
 ## Citations
 
-- Vergara, A., et al. (2012). Chemical gas sensor drift compensation using classifier ensembles. *Sensors and Actuators B: Chemical*, 166–167, 320–329.
-- Rodríguez-Luján, I., et al. (2014). On the calibration of sensor arrays for pattern recognition using the minimal number of experiments. *Chemometrics and Intelligent Laboratory Systems*, 130, 123–134.
+- National Center for Health Statistics. National Health and Nutrition Examination Survey, 1999–2016. Hyattsville, MD: CDC.
+- National Center for Health Statistics. 2019 Public-Use Linked Mortality Files. Hyattsville, MD: CDC.
 
-The dataset is used for research purposes, as required by its UCI terms.
+An earlier version of this project used the UCI gas-sensor drift dataset; it is archived on the `main` branch.

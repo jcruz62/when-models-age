@@ -1,9 +1,0 @@
-model,estimate,balanced_accuracy
-lasso,random 5-fold CV,0.9631047427870643
-knn,random 5-fold CV,0.9892409523694398
-tree,random 5-fold CV,0.9514652109853384
-forest,random 5-fold CV,0.9865916629983069
-lasso,leave-one-batch-out CV,0.8493005044813456
-knn,leave-one-batch-out CV,0.8483643419878769
-tree,leave-one-batch-out CV,0.743934736919876
-forest,leave-one-batch-out CV,0.8409427403083872

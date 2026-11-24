@@ -1,23 +1,22 @@
 # =============================================================================
-# run_all.R  -- rebuild every output from the raw data, in order.
-# (06_final_test.R is left out on purpose: run it by hand, once, at the end.)
+# run_all.R  -- rebuild every NHANES output from the raw data, in order.
+# n04_final_test.R is the locked, one-time final test. It is in the list so the
+# pipeline reproduces, but its choices were committed before it was first run.
+# Total run time is about 50 minutes; n01 downloads about 100 MB from cdc.gov.
 # =============================================================================
 
 scripts_in_order <- c(
-  "01_load_audit.R",
-  "02_eda_pca.R",
-  "03_temporal_baseline.R",
-  "03b_primary_split.R",
-  "03c_model_diagnostics.R",
-  "04_drift_monitoring.R",
-  "05_misleading_alerts.R",
-  "06_final_test.R",           # the locked, one-time final test
+  "n01_download_nhanes.R",   # download 9 NHANES cycles + 2019 mortality files
+  "n02_build_nhanes.R",      # build the cohort and the 3-year death outcome
+  "n03_train_validate.R",    # training CV, validation, label-free drift checks
+  "n04_final_test.R",        # the locked final test + monitoring
   # Exploratory extensions, run after the locked test:
-  "07_concentration_check.R",
-  "08_retraining.R",
-  "09_drift_correction.R",
-  "10_confidence.R",
-  "11_early_warning.R"         # slowest: about 10-20 minutes on first run
+  "n05_explain.R",           # sample-mix re-weighting, lab shifts, score shift
+  "n06_crp_case.R",          # CRP unit-change case study
+  "n07_fixes.R",             # lab correction, recalibration, retraining
+  "n08_early_warning.R",     # rolling-origin time to failure (slowest)
+  "n09_figures.R",           # sample-mix figure
+  "n10_course_methods.R"     # course-method diagnostics (ROC, PCA, k-means...)
 )
 
 for (script_name in scripts_in_order) {

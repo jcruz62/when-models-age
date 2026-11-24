@@ -1,6 +1,0 @@
-rule,pairs,next_harmful,sensitivity,specificity,auc
-confidence,7,4,0.75,0,0.25
-drift,7,4,1,0,0.5833333333333334
-spot_check,7,4,0.35,1,1
-trend,7,4,0.45,1,1
-two_step,7,4,0.35,1,NA
