@@ -16,9 +16,17 @@
 #   death_rate_trend   same, but extrapolating the 1999-on trend to the new
 #                      cycle's 3-year outcome window
 #
+#   wonder_latest      SENSITIVITY (added after the primary results): same as
+#   wonder_trend       death_rate_*, but with CDC WONDER death rates for ages
+#                      20-79 only, standardized to the training sample's
+#                      age and sex mix
+#
 # Input:  data/external/cdc_age_adjusted_death_rates.csv
 #         (CDC/NCHS "Death rates and life expectancy at birth", data.cdc.gov,
 #          dataset w9j2-ggv5; age-adjusted deaths per 100,000)
+#         data/external/cdc_wonder_deaths_by_year_age_sex.csv
+#         (CDC WONDER Underlying Cause of Death 1999-2020, D76, national,
+#          deaths and population by year, 5-year age group and sex)
 # Output: outputs/tables/n12_delay_workarounds.csv
 #         outputs/tables/n12_delay_workarounds_summary.csv
 # =============================================================================
@@ -38,6 +46,32 @@ death_rates <- read_csv(
   file = here::here("data", "external", "cdc_age_adjusted_death_rates.csv"),
   show_col_types = FALSE
 )
+
+# ---- CDC WONDER rates for ages 20-79, matched to the training sample --------
+# Each year's rate is a weighted average of the 5-year age x sex rates, with
+# weights = share of the TRAINING sample in each age x sex group. Only the year
+# changes, so the series tracks mortality for "our kind of people".
+wonder <- read_csv(
+  file = here::here("data", "external", "cdc_wonder_deaths_by_year_age_sex.csv"),
+  show_col_types = FALSE
+) |>
+  mutate(age_group = trimws(age_group),
+         deaths = suppressWarnings(as.numeric(deaths)),
+         population = suppressWarnings(as.numeric(population)),
+         age_low = suppressWarnings(as.numeric(sub(pattern = "-.*", replacement = "", x = age_group)))) |>
+  filter(!is.na(age_low), age_low >= 20, age_low <= 75)
+
+train_groups <- train_df |>
+  mutate(age_low = 5 * floor(age / 5),
+         sex = ifelse(test = female == 1, yes = "Female", no = "Male")) |>
+  count(age_low, sex, name = "n_people") |>
+  mutate(weight = n_people / sum(n_people))
+
+matched_rates <- wonder |>
+  inner_join(y = train_groups, by = c("age_low", "sex")) |>
+  group_by(year) |>
+  summarise(age_adjusted_death_rate = sum(weight * deaths / population) * 1e5,
+            .groups = "drop")
 
 
 # ---- 1. Timing helpers -------------------------------------------------------
@@ -136,13 +170,16 @@ followup_factor <- function(new_cycle, partial_allowed) {
 
 # Reference: mean rate over the training cycles' 3-year outcome windows
 training_years <- unlist(lapply(X = TRAIN_CYCLES, FUN = outcome_years))
-training_rate <- mean(death_rates$age_adjusted_death_rate[
-  match(x = training_years, table = death_rates$year)
-])
+training_rate_of <- function(rate_table) {
+  return(mean(rate_table$age_adjusted_death_rate[
+    match(x = training_years, table = rate_table$year)
+  ]))
+}
+training_rate <- training_rate_of(rate_table = death_rates)
 
-death_rate_shift <- function(new_cycle, method, lag_years) {
+death_rate_shift <- function(new_cycle, method, lag_years, rate_table = death_rates) {
   latest_published <- scoring_time(cycle_label = new_cycle) - lag_years
-  published <- death_rates[death_rates$year >= 1999 & death_rates$year <= latest_published, ]
+  published <- rate_table[rate_table$year >= 1999 & rate_table$year <= latest_published, ]
 
   target_rate <- NULL
   if (method == "latest") {
@@ -159,7 +196,7 @@ death_rate_shift <- function(new_cycle, method, lag_years) {
 
   # With about 2% deaths, an odds ratio and a rate ratio are nearly equal,
   # so the log-odds are shifted by the log of the rate ratio
-  return(list(shift = log(target_rate / training_rate),
+  return(list(shift = log(target_rate / training_rate_of(rate_table = rate_table)),
               target_rate = target_rate, latest_published = latest_published))
 }
 
@@ -185,22 +222,31 @@ run_all_strategies <- function(lag_years) {
     partial <- followup_factor(new_cycle = c_new, partial_allowed = TRUE)
     latest <- death_rate_shift(new_cycle = c_new, method = "latest", lag_years = lag_years)
     trend <- death_rate_shift(new_cycle = c_new, method = "trend", lag_years = lag_years)
+    w_latest <- death_rate_shift(new_cycle = c_new, method = "latest", lag_years = lag_years,
+                                 rate_table = matched_rates)
+    w_trend <- death_rate_shift(new_cycle = c_new, method = "trend", lag_years = lag_years,
+                                rate_table = matched_rates)
 
     risks <- list(
       frozen = frozen_risk,
       full_followup = scale_hazard(risk = frozen_risk, k = full$k),
       partial_followup = scale_hazard(risk = frozen_risk, k = partial$k),
       death_rate_latest = inverse_logit(z = logit(prob = frozen_risk) + latest$shift),
-      death_rate_trend = inverse_logit(z = logit(prob = frozen_risk) + trend$shift)
+      death_rate_trend = inverse_logit(z = logit(prob = frozen_risk) + trend$shift),
+      wonder_latest = inverse_logit(z = logit(prob = frozen_risk) + w_latest$shift),
+      wonder_trend = inverse_logit(z = logit(prob = frozen_risk) + w_trend$shift)
     )
     adjustment <- c(frozen = 1, full_followup = full$k, partial_followup = partial$k,
-                    death_rate_latest = exp(latest$shift), death_rate_trend = exp(trend$shift))
+                    death_rate_latest = exp(latest$shift), death_rate_trend = exp(trend$shift),
+                    wonder_latest = exp(w_latest$shift), wonder_trend = exp(w_trend$shift))
     information <- c(
       frozen = "none",
       full_followup = paste0(full$cycles_used, " (", full$n_deaths, " deaths)"),
       partial_followup = paste0(partial$cycles_used, " (", partial$n_deaths, " deaths)"),
       death_rate_latest = paste0("CDC rates to ", latest$latest_published),
-      death_rate_trend = paste0("CDC trend 1999-", trend$latest_published)
+      death_rate_trend = paste0("CDC trend 1999-", trend$latest_published),
+      wonder_latest = paste0("WONDER ages 20-79 to ", w_latest$latest_published),
+      wonder_trend = paste0("WONDER ages 20-79 trend 1999-", w_trend$latest_published)
     )
 
     for (strategy in names(risks)) {
@@ -249,3 +295,6 @@ summary_table <- by_cycle |>
 print(as.data.frame(summary_table), digits = 3)
 write_csv(x = summary_table, file = file.path(path_tables, "n12_delay_workarounds_summary.csv"))
 cat("Training-period US death rate (per 100,000):", round(training_rate, 1), "\n")
+cat("Training-period matched rate, ages 20-79 (per 100,000):",
+    round(training_rate_of(rate_table = matched_rates), 1), "\n")
+write_csv(x = matched_rates, file = file.path(path_tables, "n12_wonder_matched_rates.csv"))

@@ -1,0 +1,829 @@
+year,age_group,sex,deaths,population,crude_rate_per_100k
+1999,&lt; 1 year,Female,12291,1852123,663.6
+1999,&lt; 1 year,Male,15646,1943639,805.0
+1999,1-4 years,Female,2274,7493614,30.3
+1999,1-4 years,Male,2975,7846168,37.9
+1999,5-9 years,Female,1510,10052618,15.0
+1999,5-9 years,Male,1964,10553842,18.6
+1999,10-14 years,Female,1593,9855664,16.2
+1999,10-14 years,Male,2528,10357700,24.4
+1999,15-19 years,Female,3998,9761569,41.0
+1999,15-19 years,Male,9780,10323033,94.7
+1999,20-24 years,Female,4244,9098615,46.6
+1999,20-24 years,Male,12634,9492814,133.1
+1999,25-29 years,Female,5161,9695967,53.2
+1999,25-29 years,Male,12542,9879090,127.0
+1999,30-34 years,Female,7629,10249123,74.4
+1999,30-34 years,Male,15734,10354226,152.0
+1999,35-39 years,Female,13123,11474154,114.4
+1999,35-39 years,Male,23681,11408395,207.6
+1999,40-44 years,Female,19015,11195450,169.8
+1999,40-44 years,Male,33437,10998678,304.0
+1999,45-49 years,Female,24817,9987734,248.5
+1999,45-49 years,Male,43303,9666473,448.0
+1999,50-54 years,Female,32498,8644571,375.9
+1999,50-54 years,Male,52356,8279041,632.4
+1999,55-59 years,Female,41443,6765034,612.6
+1999,55-59 years,Male,63441,6319787,"1,003.8"
+1999,60-64 years ,Female,54812,5613729,976.4
+1999,60-64 years ,Male,79283,5079476,"1,560.8"
+1999,65-69 years,Female,79166,5141988,"1,539.6"
+1999,65-69 years,Male,107529,4399510,"2,444.1"
+1999,70-74 years,Female,118514,4983436,"2,378.2"
+1999,70-74 years,Male,147391,3893975,"3,785.1"
+1999,75-79 years,Female,163496,4331221,"3,774.8"
+1999,75-79 years,Male,174853,3011385,"5,806.4"
+1999,80-84 years,Female,194124,3079977,"6,302.8"
+1999,80-84 years,Male,166117,1802331,"9,216.8"
+1999,85-89 years,Female,204372,Not Applicable,Not Applicable
+1999,85-89 years,Male,126531,Not Applicable,Not Applicable
+1999,90-94 years,Female,151480,Not Applicable,Not Applicable
+1999,90-94 years,Male,62511,Not Applicable,Not Applicable
+1999,95-99 years,Female,65223,Not Applicable,Not Applicable
+1999,95-99 years,Male,18111,Not Applicable,Not Applicable
+1999,100+ years,Female,15077,Not Applicable,Not Applicable
+1999,100+ years,Male,2836,Not Applicable,Not Applicable
+1999,Not Stated,Female,79,Not Applicable,Not Applicable
+1999,Not Stated,Male,277,Not Applicable,Not Applicable
+2000,&lt; 1 year,Female,12317,1856631,663.4
+2000,&lt; 1 year,Male,15718,1949017,806.5
+2000,1-4 years,Female,2155,7508434,28.7
+2000,1-4 years,Male,2824,7861716,35.9
+2000,5-9 years,Female,1403,10026228,14.0
+2000,5-9 years,Male,1850,10523277,17.6
+2000,10-14 years,Female,1609,10007875,16.1
+2000,10-14 years,Male,2551,10520197,24.2
+2000,15-19 years,Female,3866,9828886,39.3
+2000,15-19 years,Male,9697,10391004,93.3
+2000,20-24 years,Female,4370,9276187,47.1
+2000,20-24 years,Male,13374,9687814,138.0
+2000,25-29 years,Female,5062,9582576,52.8
+2000,25-29 years,Male,12619,9798760,128.8
+2000,30-34 years,Female,7499,10188619,73.6
+2000,30-34 years,Male,15271,10321769,147.9
+2000,35-39 years,Female,12888,11387968,113.2
+2000,35-39 years,Male,23252,11318696,205.4
+2000,40-44 years,Female,19613,11312761,173.4
+2000,40-44 years,Male,34045,11129102,305.9
+2000,45-49 years,Female,25711,10202898,252.0
+2000,45-49 years,Male,45121,9889506,456.3
+2000,50-54 years,Female,34232,8977824,381.3
+2000,50-54 years,Male,55277,8607724,642.2
+2000,55-59 years,Female,42326,6960508,608.1
+2000,55-59 years,Male,64425,6508729,989.8
+2000,60-64 years ,Female,55199,5668820,973.7
+2000,60-64 years ,Male,78896,5136627,"1,535.9"
+2000,65-69 years,Female,77804,5133183,"1,515.7"
+2000,65-69 years,Male,103935,4400362,"2,362.0"
+2000,70-74 years,Female,115997,4954529,"2,341.2"
+2000,70-74 years,Male,143473,3902912,"3,676.1"
+2000,75-79 years,Female,164373,4371357,"3,760.2"
+2000,75-79 years,Male,173327,3044456,"5,693.2"
+2000,80-84 years,Female,195853,3110470,"6,296.6"
+2000,80-84 years,Male,166892,1834897,"9,095.4"
+2000,85-89 years,Female,206936,Not Applicable,Not Applicable
+2000,85-89 years,Male,128877,Not Applicable,Not Applicable
+2000,90-94 years,Female,154844,Not Applicable,Not Applicable
+2000,90-94 years,Male,64439,Not Applicable,Not Applicable
+2000,95-99 years,Female,66089,Not Applicable,Not Applicable
+2000,95-99 years,Male,18552,Not Applicable,Not Applicable
+2000,100+ years,Female,15560,Not Applicable,Not Applicable
+2000,100+ years,Male,2874,Not Applicable,Not Applicable
+2000,Not Stated,Female,67,Not Applicable,Not Applicable
+2000,Not Stated,Male,289,Not Applicable,Not Applicable
+2001,&lt; 1 year,Female,12091,1962905,616.0
+2001,&lt; 1 year,Male,15477,2049753,755.1
+2001,1-4 years,Female,2208,7468536,29.6
+2001,1-4 years,Male,2899,7817023,37.1
+2001,5-9 years,Female,1366,9844298,13.9
+2001,5-9 years,Male,1727,10329064,16.7
+2001,10-14 years,Female,1561,10231469,15.3
+2001,10-14 years,Male,2441,10747209,22.7
+2001,15-19 years,Female,3789,9908897,38.2
+2001,15-19 years,Male,9766,10547387,92.6
+2001,20-24 years,Female,4500,9676950,46.5
+2001,20-24 years,Male,14197,10080336,140.8
+2001,25-29 years,Female,5205,9303113,55.9
+2001,25-29 years,Male,13006,9516234,136.7
+2001,30-34 years,Female,7721,10263930,75.2
+2001,30-34 years,Male,15751,10388245,151.6
+2001,35-39 years,Female,13168,11141510,118.2
+2001,35-39 years,Male,23727,11094408,213.9
+2001,40-44 years,Female,20342,11500919,176.9
+2001,40-44 years,Male,34437,11314915,304.4
+2001,45-49 years,Female,27117,10505949,258.1
+2001,45-49 years,Male,46567,10193034,456.9
+2001,50-54 years,Female,36100,9541132,378.4
+2001,50-54 years,Male,58281,9146153,637.2
+2001,55-59 years,Female,43722,7209396,606.5
+2001,55-59 years,Male,65801,6759579,973.4
+2001,60-64 years ,Female,55459,5834170,950.6
+2001,60-64 years ,Male,79157,5302150,"1,492.9"
+2001,65-69 years,Female,76122,5134618,"1,482.5"
+2001,65-69 years,Male,102110,4427615,"2,306.2"
+2001,70-74 years,Female,113257,4908508,"2,307.4"
+2001,70-74 years,Male,139471,3913438,"3,563.9"
+2001,75-79 years,Female,162366,4378159,"3,708.5"
+2001,75-79 years,Male,171311,3077254,"5,567.0"
+2001,80-84 years,Female,198821,3211574,"6,190.8"
+2001,80-84 years,Male,169431,1926631,"8,794.2"
+2001,85-89 years,Female,209370,Not Applicable,Not Applicable
+2001,85-89 years,Male,130405,Not Applicable,Not Applicable
+2001,90-94 years,Female,155787,Not Applicable,Not Applicable
+2001,90-94 years,Male,65527,Not Applicable,Not Applicable
+2001,95-99 years,Female,67222,Not Applicable,Not Applicable
+2001,95-99 years,Male,18732,Not Applicable,Not Applicable
+2001,100+ years,Female,15619,Not Applicable,Not Applicable
+2001,100+ years,Male,2869,Not Applicable,Not Applicable
+2001,Not Stated,Female,91,Not Applicable,Not Applicable
+2001,Not Stated,Male,331,Not Applicable,Not Applicable
+2002,&lt; 1 year,Female,12317,1932939,637.2
+2002,&lt; 1 year,Male,15717,2018522,778.6
+2002,1-4 years,Female,2052,7564711,27.1
+2002,1-4 years,Male,2806,7913020,35.5
+2002,5-9 years,Female,1316,9699735,13.6
+2002,5-9 years,Male,1702,10172682,16.7
+2002,10-14 years,Female,1636,10371422,15.8
+2002,10-14 years,Male,2496,10889999,22.9
+2002,15-19 years,Female,3968,9981879,39.8
+2002,15-19 years,Male,9844,10628491,92.6
+2002,20-24 years,Female,4662,9916245,47.0
+2002,20-24 years,Male,14572,10327520,141.1
+2002,25-29 years,Female,5005,9248586,54.1
+2002,25-29 years,Male,12954,9442754,137.2
+2002,30-34 years,Female,7614,10270193,74.1
+2002,30-34 years,Male,15782,10388113,151.9
+2002,35-39 years,Female,12721,10903446,116.7
+2002,35-39 years,Male,22626,10847772,208.6
+2002,40-44 years,Female,20826,11536009,180.5
+2002,40-44 years,Male,34967,11353422,308.0
+2002,45-49 years,Female,28364,10785791,263.0
+2002,45-49 years,Male,47701,10466497,455.7
+2002,50-54 years,Female,36299,9571812,379.2
+2002,50-54 years,Male,60021,9168094,654.7
+2002,55-59 years,Female,45611,7801990,584.6
+2002,55-59 years,Male,69830,7341077,951.2
+2002,60-64 years ,Female,56368,6051668,931.4
+2002,60-64 years ,Male,81533,5508597,"1,480.1"
+2002,65-69 years,Female,75001,5163814,"1,452.4"
+2002,65-69 years,Male,100590,4474667,"2,248.0"
+2002,70-74 years,Female,110968,4852844,"2,286.7"
+2002,70-74 years,Male,136431,3897210,"3,500.7"
+2002,75-79 years,Female,160515,4368692,"3,674.2"
+2002,75-79 years,Male,169625,3101769,"5,468.7"
+2002,80-84 years,Female,203635,3295412,"6,179.3"
+2002,80-84 years,Male,173879,1998991,"8,698.3"
+2002,85-89 years,Female,210748,Not Applicable,Not Applicable
+2002,85-89 years,Male,134637,Not Applicable,Not Applicable
+2002,90-94 years,Female,159770,Not Applicable,Not Applicable
+2002,90-94 years,Male,68817,Not Applicable,Not Applicable
+2002,95-99 years,Female,68760,Not Applicable,Not Applicable
+2002,95-99 years,Male,19522,Not Applicable,Not Applicable
+2002,100+ years,Female,15892,Not Applicable,Not Applicable
+2002,100+ years,Male,2930,Not Applicable,Not Applicable
+2002,Not Stated,Female,75,Not Applicable,Not Applicable
+2002,Not Stated,Male,282,Not Applicable,Not Applicable
+2003,&lt; 1 year,Female,12123,1942634,624.0
+2003,&lt; 1 year,Male,15902,2033237,782.1
+2003,1-4 years,Female,2139,7636693,28.0
+2003,1-4 years,Male,2826,7979882,35.4
+2003,5-9 years,Female,1258,9581247,13.1
+2003,5-9 years,Male,1640,10039604,16.3
+2003,10-14 years,Female,1546,10444875,14.8
+2003,10-14 years,Male,2510,10970478,22.9
+2003,15-19 years,Female,3889,10086567,38.6
+2003,15-19 years,Male,9706,10710599,90.6
+2003,20-24 years,Female,5009,10093723,49.6
+2003,20-24 years,Male,14964,10497965,142.5
+2003,25-29 years,Female,5207,9307104,55.9
+2003,25-29 years,Male,13043,9464481,137.8
+2003,30-34 years,Female,7491,10193818,73.5
+2003,30-34 years,Male,15559,10278392,151.4
+2003,35-39 years,Female,12314,10660101,115.5
+2003,35-39 years,Male,21741,10604058,205.0
+2003,40-44 years,Female,20712,11546602,179.4
+2003,40-44 years,Male,34694,11343445,305.9
+2003,45-49 years,Female,29034,11017265,263.5
+2003,45-49 years,Male,49139,10705411,459.0
+2003,50-54 years,Female,37065,9759654,379.8
+2003,50-54 years,Male,61543,9337624,659.1
+2003,55-59 years,Female,47151,8141956,579.1
+2003,55-59 years,Male,72188,7672601,940.9
+2003,60-64 years ,Female,58907,6377463,923.7
+2003,60-64 years ,Male,84273,5816925,"1,448.8"
+2003,65-69 years,Female,74502,5253706,"1,418.1"
+2003,65-69 years,Male,100315,4577090,"2,191.7"
+2003,70-74 years,Female,107574,4794496,"2,243.7"
+2003,70-74 years,Male,131106,3875623,"3,382.8"
+2003,75-79 years,Female,157831,4365982,"3,615.0"
+2003,75-79 years,Male,167354,3131860,"5,343.6"
+2003,80-84 years,Female,202861,3347175,"6,060.7"
+2003,80-84 years,Male,174978,2051421,"8,529.6"
+2003,85-89 years,Female,211670,Not Applicable,Not Applicable
+2003,85-89 years,Male,135177,Not Applicable,Not Applicable
+2003,90-94 years,Female,161241,Not Applicable,Not Applicable
+2003,90-94 years,Male,70162,Not Applicable,Not Applicable
+2003,95-99 years,Female,70399,Not Applicable,Not Applicable
+2003,95-99 years,Male,19872,Not Applicable,Not Applicable
+2003,100+ years,Female,16330,Not Applicable,Not Applicable
+2003,100+ years,Male,3001,Not Applicable,Not Applicable
+2003,Not Stated,Female,71,Not Applicable,Not Applicable
+2003,Not Stated,Male,271,Not Applicable,Not Applicable
+2004,&lt; 1 year,Female,12218,1962216,622.7
+2004,&lt; 1 year,Male,15718,2052042,766.0
+2004,1-4 years,Female,2136,7713175,27.7
+2004,1-4 years,Male,2649,8058452,32.9
+2004,5-9 years,Female,1243,9503231,13.1
+2004,5-9 years,Male,1645,9951006,16.5
+2004,10-14 years,Female,1592,10443706,15.2
+2004,10-14 years,Male,2354,10967974,21.5
+2004,15-19 years,Female,4028,10242793,39.3
+2004,15-19 years,Male,9678,10859759,89.1
+2004,20-24 years,Female,4806,10190641,47.2
+2004,20-24 years,Male,14909,10654919,139.9
+2004,25-29 years,Female,5217,9479080,55.0
+2004,25-29 years,Male,13554,9627975,140.8
+2004,30-34 years,Female,7292,10041145,72.6
+2004,30-34 years,Male,14805,10118356,146.3
+2004,35-39 years,Female,11459,10453320,109.6
+2004,35-39 years,Male,20485,10421329,196.6
+2004,40-44 years,Female,20226,11562414,174.9
+2004,40-44 years,Male,33192,11363212,292.1
+2004,45-49 years,Female,29413,11184506,263.0
+2004,45-49 years,Male,48514,10880756,445.9
+2004,50-54 years,Female,37121,9999623,371.2
+2004,50-54 years,Male,62649,9565045,655.0
+2004,55-59 years,Female,47763,8547949,558.8
+2004,55-59 years,Male,73400,8059227,910.8
+2004,60-64 years ,Female,58902,6637798,887.4
+2004,60-64 years ,Male,84632,6060330,"1,396.5"
+2004,65-69 years,Female,73529,5370418,"1,369.1"
+2004,65-69 years,Male,98455,4703011,"2,093.4"
+2004,70-74 years,Female,103246,4739945,"2,178.2"
+2004,70-74 years,Male,124436,3854159,"3,228.6"
+2004,75-79 years,Female,150438,4321319,"3,481.3"
+2004,75-79 years,Male,160308,3140080,"5,105.2"
+2004,80-84 years,Female,200123,3417423,"5,856.0"
+2004,80-84 years,Male,173361,2111081,"8,212.0"
+2004,85-89 years,Female,204473,Not Applicable,Not Applicable
+2004,85-89 years,Male,133667,Not Applicable,Not Applicable
+2004,90-94 years,Female,157493,Not Applicable,Not Applicable
+2004,90-94 years,Male,70168,Not Applicable,Not Applicable
+2004,95-99 years,Female,67626,Not Applicable,Not Applicable
+2004,95-99 years,Male,19820,Not Applicable,Not Applicable
+2004,100+ years,Female,15531,Not Applicable,Not Applicable
+2004,100+ years,Male,2995,Not Applicable,Not Applicable
+2004,Not Stated,Female,72,Not Applicable,Not Applicable
+2004,Not Stated,Male,274,Not Applicable,Not Applicable
+2005,&lt; 1 year,Female,12422,1956682,634.9
+2005,&lt; 1 year,Male,16018,2047711,782.2
+2005,1-4 years,Female,1991,7785123,25.6
+2005,1-4 years,Male,2765,8127884,34.0
+2005,5-9 years,Female,1281,9473900,13.5
+2005,5-9 years,Male,1556,9915167,15.7
+2005,10-14 years,Female,1468,10348382,14.2
+2005,10-14 years,Male,2297,10864197,21.1
+2005,15-19 years,Female,3817,10434789,36.6
+2005,15-19 years,Male,9886,11051425,89.5
+2005,20-24 years,Female,4908,10222806,48.0
+2005,20-24 years,Male,15623,10737149,145.5
+2005,25-29 years,Female,5326,9712544,54.8
+2005,25-29 years,Male,14242,9822166,145.0
+2005,30-34 years,Female,7316,9835154,74.4
+2005,30-34 years,Male,15041,9888783,152.1
+2005,35-39 years,Female,11409,10411620,109.6
+2005,35-39 years,Male,20011,10387033,192.7
+2005,40-44 years,Female,20067,11453723,175.2
+2005,40-44 years,Male,33298,11253162,295.9
+2005,45-49 years,Female,30104,11357088,265.1
+2005,45-49 years,Male,49279,11060083,445.6
+2005,50-54 years,Female,38954,10257441,379.8
+2005,50-54 years,Male,65193,9821292,663.8
+2005,55-59 years,Female,49490,9007859,549.4
+2005,55-59 years,Male,77988,8495361,918.0
+2005,60-64 years ,Female,60382,6860551,880.1
+2005,60-64 years ,Male,87441,6277726,"1,392.9"
+2005,65-69 years,Female,73824,5469500,"1,349.7"
+2005,65-69 years,Male,98412,4809127,"2,046.4"
+2005,70-74 years,Female,101724,4729069,"2,151.0"
+2005,70-74 years,Male,124395,3874001,"3,211.0"
+2005,75-79 years,Female,148774,4299256,"3,460.5"
+2005,75-79 years,Male,159114,3164353,"5,028.3"
+2005,80-84 years,Female,202656,3454579,"5,866.3"
+2005,80-84 years,Male,176121,2156614,"8,166.6"
+2005,85-89 years,Female,211586,Not Applicable,Not Applicable
+2005,85-89 years,Male,139812,Not Applicable,Not Applicable
+2005,90-94 years,Female,164680,Not Applicable,Not Applicable
+2005,90-94 years,Male,75026,Not Applicable,Not Applicable
+2005,95-99 years,Female,71789,Not Applicable,Not Applicable
+2005,95-99 years,Male,20972,Not Applicable,Not Applicable
+2005,100+ years,Female,16318,Not Applicable,Not Applicable
+2005,100+ years,Male,2986,Not Applicable,Not Applicable
+2005,Not Stated,Female,56,Not Applicable,Not Applicable
+2005,Not Stated,Male,199,Not Applicable,Not Applicable
+2006,&lt; 1 year,Female,12547,1975919,635.0
+2006,&lt; 1 year,Male,15980,2065819,773.5
+2006,1-4 years,Female,2090,7775092,26.9
+2006,1-4 years,Male,2541,8122053,31.3
+2006,5-9 years,Female,1184,9555173,12.4
+2006,5-9 years,Male,1551,9989515,15.5
+2006,10-14 years,Female,1340,10261944,13.1
+2006,10-14 years,Male,2074,10771194,19.3
+2006,15-19 years,Female,3821,10597293,36.1
+2006,15-19 years,Male,9918,11210416,88.5
+2006,20-24 years,Female,4996,10238784,48.8
+2006,20-24 years,Male,16152,10797351,149.6
+2006,25-29 years,Female,5716,10014422,57.1
+2006,25-29 years,Male,15181,10095589,150.4
+2006,30-34 years,Female,7048,9611918,73.3
+2006,30-34 years,Male,15007,9673250,155.1
+2006,35-39 years,Female,11368,10489448,108.4
+2006,35-39 years,Male,20131,10451785,192.6
+2006,40-44 years,Female,19525,11238163,173.7
+2006,40-44 years,Male,32019,11064405,289.4
+2006,45-49 years,Female,30250,11505455,262.9
+2006,45-49 years,Male,49018,11209831,437.3
+2006,50-54 years,Female,39609,10506120,377.0
+2006,50-54 years,Male,66154,10064753,657.3
+2006,55-59 years,Female,51680,9473065,545.5
+2006,55-59 years,Male,81373,8923795,911.9
+2006,60-64 years ,Female,60734,7058989,860.4
+2006,60-64 years ,Male,87614,6474264,"1,353.3"
+2006,65-69 years,Female,73162,5609202,"1,304.3"
+2006,65-69 years,Male,98721,4943999,"1,996.8"
+2006,70-74 years,Female,98766,4741436,"2,083.0"
+2006,70-74 years,Male,119444,3908390,"3,056.1"
+2006,75-79 years,Female,143483,4269136,"3,360.9"
+2006,75-79 years,Male,154227,3177898,"4,853.1"
+2006,80-84 years,Female,196540,3463549,"5,674.5"
+2006,80-84 years,Male,173088,2184568,"7,923.2"
+2006,85-89 years,Female,210303,Not Applicable,Not Applicable
+2006,85-89 years,Male,141809,Not Applicable,Not Applicable
+2006,90-94 years,Female,162848,Not Applicable,Not Applicable
+2006,90-94 years,Male,75514,Not Applicable,Not Applicable
+2006,95-99 years,Female,71068,Not Applicable,Not Applicable
+2006,95-99 years,Male,21168,Not Applicable,Not Applicable
+2006,100+ years,Female,16195,Not Applicable,Not Applicable
+2006,100+ years,Male,3087,Not Applicable,Not Applicable
+2006,Not Stated,Female,49,Not Applicable,Not Applicable
+2006,Not Stated,Male,171,Not Applicable,Not Applicable
+2007,&lt; 1 year,Female,12845,2027181,633.6
+2007,&lt; 1 year,Male,16293,2120816,768.2
+2007,1-4 years,Female,2069,7813088,26.5
+2007,1-4 years,Male,2634,8164877,32.3
+2007,5-9 years,Female,1192,9640683,12.4
+2007,5-9 years,Male,1519,10073928,15.1
+2007,10-14 years,Female,1370,10170082,13.5
+2007,10-14 years,Male,2066,10670960,19.4
+2007,15-19 years,Female,3741,10731326,34.9
+2007,15-19 years,Male,9558,11336490,84.3
+2007,20-24 years,Female,4925,10270163,48.0
+2007,20-24 years,Male,15758,10807836,145.8
+2007,25-29 years,Female,5824,10229259,56.9
+2007,25-29 years,Male,15107,10313439,146.5
+2007,30-34 years,Female,6956,9559334,72.8
+2007,30-34 years,Male,14685,9611431,152.8
+2007,35-39 years,Female,11126,10502839,105.9
+2007,35-39 years,Male,19755,10461052,188.8
+2007,40-44 years,Female,18375,10999163,167.1
+2007,40-44 years,Male,30350,10833176,280.2
+2007,45-49 years,Female,29834,11542213,258.5
+2007,45-49 years,Male,47904,11257548,425.5
+2007,50-54 years,Female,40396,10795749,374.2
+2007,50-54 years,Male,66552,10344429,643.4
+2007,55-59 years,Female,50868,9509473,534.9
+2007,55-59 years,Male,81590,8945299,912.1
+2007,60-64 years ,Female,62624,7639198,819.8
+2007,60-64 years ,Male,92028,7034464,"1,308.2"
+2007,65-69 years,Female,74499,5824805,"1,279.0"
+2007,65-69 years,Male,100492,5145430,"1,953.0"
+2007,70-74 years,Female,96395,4770997,"2,020.4"
+2007,70-74 years,Male,117852,3957495,"2,977.9"
+2007,75-79 years,Female,139360,4225224,"3,298.3"
+2007,75-79 years,Male,149669,3175139,"4,713.8"
+2007,80-84 years,Female,192519,3469267,"5,549.3"
+2007,80-84 years,Male,171134,2217809,"7,716.4"
+2007,85-89 years,Female,213110,Not Applicable,Not Applicable
+2007,85-89 years,Male,146114,Not Applicable,Not Applicable
+2007,90-94 years,Female,162703,Not Applicable,Not Applicable
+2007,90-94 years,Male,77477,Not Applicable,Not Applicable
+2007,95-99 years,Female,72375,Not Applicable,Not Applicable
+2007,95-99 years,Male,22102,Not Applicable,Not Applicable
+2007,100+ years,Female,16593,Not Applicable,Not Applicable
+2007,100+ years,Male,3173,Not Applicable,Not Applicable
+2007,Not Stated,Female,45,Not Applicable,Not Applicable
+2007,Not Stated,Male,156,Not Applicable,Not Applicable
+2008,&lt; 1 year,Female,12390,2022889,612.5
+2008,&lt; 1 year,Male,15669,2109846,742.7
+2008,1-4 years,Female,2037,7891294,25.8
+2008,1-4 years,Male,2693,8247098,32.7
+2008,5-9 years,Female,1106,9748488,11.3
+2008,5-9 years,Male,1396,10181114,13.7
+2008,10-14 years,Female,1265,10108474,12.5
+2008,10-14 years,Male,1884,10598181,17.8
+2008,15-19 years,Female,3449,10805148,31.9
+2008,15-19 years,Male,8958,11405732,78.5
+2008,20-24 years,Female,4722,10339566,45.7
+2008,20-24 years,Male,15069,10841046,139.0
+2008,25-29 years,Female,5786,10393532,55.7
+2008,25-29 years,Male,15000,10509136,142.7
+2008,30-34 years,Female,6854,9625879,71.2
+2008,30-34 years,Male,14635,9678926,151.2
+2008,35-39 years,Female,10760,10437809,103.1
+2008,35-39 years,Male,19104,10379654,184.1
+2008,40-44 years,Female,17924,10757924,166.6
+2008,40-44 years,Male,28582,10617099,269.2
+2008,45-49 years,Female,30078,11556983,260.3
+2008,45-49 years,Male,47339,11263990,420.3
+2008,50-54 years,Female,41426,11040553,375.2
+2008,50-54 years,Male,67699,10598921,638.7
+2008,55-59 years,Female,51285,9702238,528.6
+2008,55-59 years,Male,83423,9112330,915.5
+2008,60-64 years ,Female,65347,7979525,818.9
+2008,60-64 years ,Male,96127,7362970,"1,305.5"
+2008,65-69 years,Female,78047,6147908,"1,269.5"
+2008,65-69 years,Male,105403,5446439,"1,935.3"
+2008,70-74 years,Female,98132,4856336,"2,020.7"
+2008,70-74 years,Male,119997,4054996,"2,959.2"
+2008,75-79 years,Female,138166,4178497,"3,306.6"
+2008,75-79 years,Male,149204,3167246,"4,710.8"
+2008,80-84 years,Female,193498,3477946,"5,563.6"
+2008,80-84 years,Male,172692,2252413,"7,667.0"
+2008,85-89 years,Female,220206,Not Applicable,Not Applicable
+2008,85-89 years,Male,152346,Not Applicable,Not Applicable
+2008,90-94 years,Female,169166,Not Applicable,Not Applicable
+2008,90-94 years,Male,82215,Not Applicable,Not Applicable
+2008,95-99 years,Female,76535,Not Applicable,Not Applicable
+2008,95-99 years,Male,23331,Not Applicable,Not Applicable
+2008,100+ years,Female,17563,Not Applicable,Not Applicable
+2008,100+ years,Male,3329,Not Applicable,Not Applicable
+2008,Not Stated,Female,45,Not Applicable,Not Applicable
+2008,Not Stated,Male,102,Not Applicable,Not Applicable
+2009,&lt; 1 year,Female,11589,1959169,591.5
+2009,&lt; 1 year,Male,14823,2044418,725.0
+2009,1-4 years,Female,1955,7943260,24.6
+2009,1-4 years,Male,2495,8297671,30.1
+2009,5-9 years,Female,1125,9874744,11.4
+2009,5-9 years,Male,1398,10307755,13.6
+2009,10-14 years,Female,1278,10088732,12.7
+2009,10-14 years,Male,1850,10571832,17.5
+2009,15-19 years,Female,3344,10804571,30.9
+2009,15-19 years,Male,8176,11388239,71.8
+2009,20-24 years,Female,4760,10459413,45.5
+2009,20-24 years,Male,14136,10924709,129.4
+2009,25-29 years,Female,6041,10466871,57.7
+2009,25-29 years,Male,14571,10611357,137.3
+2009,30-34 years,Female,7262,9800559,74.1
+2009,30-34 years,Male,14628,9844555,148.6
+2009,35-39 years,Female,10729,10292169,104.2
+2009,35-39 years,Male,18781,10215627,183.8
+2009,40-44 years,Female,17381,10549441,164.8
+2009,40-44 years,Male,27774,10430574,266.3
+2009,45-49 years,Female,30034,11576574,259.4
+2009,45-49 years,Male,46373,11285671,410.9
+2009,50-54 years,Female,42714,11221280,380.7
+2009,50-54 years,Male,68447,10783563,634.7
+2009,55-59 years,Female,52499,9946217,527.8
+2009,55-59 years,Male,85207,9334386,912.8
+2009,60-64 years ,Female,66666,8383324,795.2
+2009,60-64 years ,Male,98935,7741673,"1,278.0"
+2009,65-69 years,Female,78573,6407878,"1,226.2"
+2009,65-69 years,Male,107198,5684499,"1,885.8"
+2009,70-74 years,Female,96665,4967279,"1,946.0"
+2009,70-74 years,Male,118596,4173443,"2,841.7"
+2009,75-79 years,Female,131754,4135780,"3,185.7"
+2009,75-79 years,Male,143233,3159284,"4,533.7"
+2009,80-84 years,Female,184941,3454860,"5,353.1"
+2009,80-84 years,Male,167799,2272851,"7,382.8"
+2009,85-89 years,Female,216621,Not Applicable,Not Applicable
+2009,85-89 years,Male,152511,Not Applicable,Not Applicable
+2009,90-94 years,Female,162834,Not Applicable,Not Applicable
+2009,90-94 years,Male,82700,Not Applicable,Not Applicable
+2009,95-99 years,Female,73925,Not Applicable,Not Applicable
+2009,95-99 years,Male,24195,Not Applicable,Not Applicable
+2009,100+ years,Female,17016,Not Applicable,Not Applicable
+2009,100+ years,Male,3376,Not Applicable,Not Applicable
+2009,Not Stated,Female,78,Not Applicable,Not Applicable
+2009,Not Stated,Male,177,Not Applicable,Not Applicable
+2010,&lt; 1 year,Female,10884,1929877,564.0
+2010,&lt; 1 year,Male,13702,2014276,680.2
+2010,1-4 years,Female,1856,7952058,23.3
+2010,1-4 years,Male,2460,8305151,29.6
+2010,5-9 years,Female,1005,9959019,10.1
+2010,5-9 years,Male,1325,10389638,12.8
+2010,10-14 years,Female,1220,10097332,12.1
+2010,10-14 years,Male,1729,10579862,16.3
+2010,15-19 years,Female,3021,10736677,28.1
+2010,15-19 years,Male,7866,11303666,69.6
+2010,20-24 years,Female,4740,10571823,44.8
+2010,20-24 years,Male,13924,11014176,126.4
+2010,25-29 years,Female,5834,10466258,55.7
+2010,25-29 years,Male,14429,10635591,135.7
+2010,30-34 years,Female,7233,9965599,72.6
+2010,30-34 years,Male,14763,9996500,147.7
+2010,35-39 years,Female,10398,10137620,102.6
+2010,35-39 years,Male,17614,10042022,175.4
+2010,40-44 years,Female,16201,10496987,154.3
+2010,40-44 years,Male,25820,10393977,248.4
+2010,45-49 years,Female,28623,11499506,248.9
+2010,45-49 years,Male,44946,11209085,401.0
+2010,50-54 years,Female,42566,11364851,374.5
+2010,50-54 years,Male,67072,10933274,613.5
+2010,55-59 years,Female,53186,10141157,524.5
+2010,55-59 years,Male,86775,9523648,911.2
+2010,60-64 years ,Female,68321,8740424,781.7
+2010,60-64 years ,Male,102520,8077500,"1,269.2"
+2010,65-69 years,Female,80443,6582716,"1,222.0"
+2010,65-69 years,Male,109519,5852547,"1,871.3"
+2010,70-74 years,Female,97004,5034194,"1,926.9"
+2010,70-74 years,Male,120185,4243972,"2,831.9"
+2010,75-79 years,Female,130342,4135407,"3,151.9"
+2010,75-79 years,Male,143006,3182388,"4,493.7"
+2010,80-84 years,Female,183479,3448953,"5,319.8"
+2010,80-84 years,Male,168824,2294374,"7,358.2"
+2010,85-89 years,Female,221737,Not Applicable,Not Applicable
+2010,85-89 years,Male,157700,Not Applicable,Not Applicable
+2010,90-94 years,Female,170938,Not Applicable,Not Applicable
+2010,90-94 years,Male,88586,Not Applicable,Not Applicable
+2010,95-99 years,Female,78711,Not Applicable,Not Applicable
+2010,95-99 years,Male,25973,Not Applicable,Not Applicable
+2010,100+ years,Female,18222,Not Applicable,Not Applicable
+2010,100+ years,Male,3607,Not Applicable,Not Applicable
+2010,Not Stated,Female,39,Not Applicable,Not Applicable
+2010,Not Stated,Male,87,Not Applicable,Not Applicable
+2011,&lt; 1 year,Female,10658,1952827,545.8
+2011,&lt; 1 year,Male,13327,2043710,652.1
+2011,1-4 years,Female,1841,7909731,23.3
+2011,1-4 years,Male,2405,8255790,29.1
+2011,5-9 years,Female,1071,9950009,10.8
+2011,5-9 years,Male,1380,10384187,13.3
+2011,10-14 years,Female,1151,10117822,11.4
+2011,10-14 years,Male,1799,10587030,17.0
+2011,15-19 years,Female,2976,10525097,28.3
+2011,15-19 years,Male,7618,11118946,68.5
+2011,20-24 years,Female,4767,10841132,44.0
+2011,20-24 years,Male,14306,11312700,126.5
+2011,25-29 years,Female,5880,10518279,55.9
+2011,25-29 years,Male,14692,10761515,136.5
+2011,30-34 years,Female,7783,10228056,76.1
+2011,30-34 years,Male,15393,10282648,149.7
+2011,35-39 years,Female,10125,9832998,103.0
+2011,35-39 years,Male,17353,9761311,177.8
+2011,40-44 years,Female,16553,10571486,156.6
+2011,40-44 years,Male,25862,10462159,247.2
+2011,45-49 years,Female,28160,11205304,251.3
+2011,45-49 years,Male,43514,10952701,397.3
+2011,50-54 years,Female,43378,11493652,377.4
+2011,50-54 years,Male,68195,11066546,616.2
+2011,55-59 years,Female,55143,10439497,528.2
+2011,55-59 years,Male,89129,9816051,908.0
+2011,60-64 years ,Female,71531,9264438,772.1
+2011,60-64 years ,Male,107512,8542154,"1,258.6"
+2011,65-69 years,Female,82102,6801858,"1,207.1"
+2011,65-69 years,Male,111373,6071930,"1,834.2"
+2011,70-74 years,Female,98674,5203567,"1,896.3"
+2011,70-74 years,Male,122903,4404383,"2,790.5"
+2011,75-79 years,Female,129905,4155949,"3,125.8"
+2011,75-79 years,Male,142371,3232738,"4,404.0"
+2011,80-84 years,Female,183627,3446248,"5,328.3"
+2011,80-84 years,Male,170322,2340295,"7,277.8"
+2011,85-89 years,Female,224047,Not Applicable,Not Applicable
+2011,85-89 years,Male,159865,Not Applicable,Not Applicable
+2011,90-94 years,Female,179839,Not Applicable,Not Applicable
+2011,90-94 years,Male,94374,Not Applicable,Not Applicable
+2011,95-99 years,Female,82163,Not Applicable,Not Applicable
+2011,95-99 years,Male,27447,Not Applicable,Not Applicable
+2011,100+ years,Female,19071,Not Applicable,Not Applicable
+2011,100+ years,Male,3739,Not Applicable,Not Applicable
+2011,Not Stated,Female,35,Not Applicable,Not Applicable
+2011,Not Stated,Male,99,Not Applicable,Not Applicable
+2012,&lt; 1 year,Female,10490,1926339,544.6
+2012,&lt; 1 year,Male,13139,2016738,651.5
+2012,1-4 years,Female,1823,7856870,23.2
+2012,1-4 years,Male,2395,8199397,29.2
+2012,5-9 years,Female,1014,10016343,10.1
+2012,5-9 years,Male,1320,10459193,12.6
+2012,10-14 years,Female,1150,10102004,11.4
+2012,10-14 years,Male,1716,10567214,16.2
+2012,15-19 years,Female,2850,10397841,27.4
+2012,15-19 years,Male,7224,10962861,65.9
+2012,20-24 years,Female,4876,11033747,44.2
+2012,20-24 years,Male,14232,11549456,123.2
+2012,25-29 years,Female,6041,10553440,57.2
+2012,25-29 years,Male,14951,10844886,137.9
+2012,30-34 years,Female,7767,10417089,74.6
+2012,30-34 years,Male,15832,10493906,150.9
+2012,35-39 years,Female,10004,9773586,102.4
+2012,35-39 years,Male,17368,9714613,178.8
+2012,40-44 years,Female,16229,10569227,153.5
+2012,40-44 years,Male,25561,10458994,244.4
+2012,45-49 years,Female,27092,10962854,247.1
+2012,45-49 years,Male,41387,10726625,385.8
+2012,50-54 years,Female,43157,11499014,375.3
+2012,50-54 years,Male,67827,11080245,612.1
+2012,55-59 years,Female,57235,10704108,534.7
+2012,55-59 years,Male,91743,10068409,911.2
+2012,60-64 years ,Female,71420,9279200,769.7
+2012,60-64 years ,Male,109208,8534485,"1,279.6"
+2012,65-69 years,Female,86575,7370497,"1,174.6"
+2012,65-69 years,Male,118915,6606856,"1,799.9"
+2012,70-74 years,Female,100836,5412033,"1,863.2"
+2012,70-74 years,Male,126020,4596006,"2,741.9"
+2012,75-79 years,Female,129512,4198131,"3,085.0"
+2012,75-79 years,Male,142424,3291452,"4,327.1"
+2012,80-84 years,Female,180235,3426353,"5,260.3"
+2012,80-84 years,Male,168257,2356698,"7,139.5"
+2012,85-89 years,Female,222936,Not Applicable,Not Applicable
+2012,85-89 years,Male,161326,Not Applicable,Not Applicable
+2012,90-94 years,Female,185024,Not Applicable,Not Applicable
+2012,90-94 years,Male,99249,Not Applicable,Not Applicable
+2012,95-99 years,Female,83374,Not Applicable,Not Applicable
+2012,95-99 years,Male,29435,Not Applicable,Not Applicable
+2012,100+ years,Female,19870,Not Applicable,Not Applicable
+2012,100+ years,Male,4093,Not Applicable,Not Applicable
+2012,Not Stated,Female,47,Not Applicable,Not Applicable
+2012,Not Stated,Male,100,Not Applicable,Not Applicable
+2013,&lt; 1 year,Female,10321,1925056,536.1
+2013,&lt; 1 year,Male,13119,2016727,650.5
+2013,1-4 years,Female,1745,7790614,22.4
+2013,1-4 years,Male,2323,8135691,28.6
+2013,5-9 years,Female,1044,10061607,10.4
+2013,5-9 years,Male,1383,10508974,13.2
+2013,10-14 years,Female,1219,10097931,12.1
+2013,10-14 years,Male,1694,10552523,16.1
+2013,15-19 years,Female,2721,10312774,26.4
+2013,15-19 years,Male,6759,10846190,62.3
+2013,20-24 years,Female,4901,11116473,44.1
+2013,20-24 years,Male,14105,11678965,120.8
+2013,25-29 years,Female,6033,10620319,56.8
+2013,25-29 years,Male,15023,10959879,137.1
+2013,30-34 years,Female,7968,10582777,75.3
+2013,30-34 years,Male,16439,10681612,153.9
+2013,35-39 years,Female,10277,9818501,104.7
+2013,35-39 years,Male,17544,9785269,179.3
+2013,40-44 years,Female,16224,10488928,154.7
+2013,40-44 years,Male,25528,10359992,246.4
+2013,45-49 years,Female,26302,10710188,245.6
+2013,45-49 years,Male,40531,10498118,386.1
+2013,50-54 years,Female,43425,11488260,378.0
+2013,50-54 years,Male,67466,11070966,609.4
+2013,55-59 years,Female,58985,10912048,540.5
+2013,55-59 years,Male,93996,10282382,914.1
+2013,60-64 years ,Female,72817,9447628,770.7
+2013,60-64 years ,Male,112329,8674373,"1,295.0"
+2013,65-69 years,Female,90185,7695527,"1,171.9"
+2013,65-69 years,Male,124324,6913190,"1,798.4"
+2013,70-74 years,Female,106346,5723597,"1,858.0"
+2013,70-74 years,Male,133574,4884452,"2,734.7"
+2013,75-79 years,Female,131148,4287534,"3,058.8"
+2013,75-79 years,Male,146166,3390347,"4,311.2"
+2013,80-84 years,Female,178525,3398468,"5,253.1"
+2013,80-84 years,Male,169174,2370170,"7,137.6"
+2013,85-89 years,Female,223972,Not Applicable,Not Applicable
+2013,85-89 years,Male,165286,Not Applicable,Not Applicable
+2013,90-94 years,Female,190137,Not Applicable,Not Applicable
+2013,90-94 years,Male,104050,Not Applicable,Not Applicable
+2013,95-99 years,Female,85985,Not Applicable,Not Applicable
+2013,95-99 years,Male,30779,Not Applicable,Not Applicable
+2013,100+ years,Female,20642,Not Applicable,Not Applicable
+2013,100+ years,Male,4347,Not Applicable,Not Applicable
+2013,Not Stated,Female,37,Not Applicable,Not Applicable
+2013,Not Stated,Male,95,Not Applicable,Not Applicable
+2014,&lt; 1 year,Female,10329,1930493,535.0
+2014,&lt; 1 year,Male,12886,2017857,638.6
+2014,1-4 years,Female,1658,7790662,21.3
+2014,1-4 years,Male,2172,8137871,26.7
+2014,5-9 years,Female,1000,10041137,10.0
+2014,5-9 years,Male,1357,10478429,13.0
+2014,10-14 years,Female,1122,10120287,11.1
+2014,10-14 years,Male,1771,10551219,16.8
+2014,15-19 years,Female,2758,10283624,26.8
+2014,15-19 years,Male,6828,10784023,63.3
+2014,20-24 years,Female,4916,11172747,44.0
+2014,20-24 years,Male,14289,11739427,121.7
+2014,25-29 years,Female,6306,10826549,58.2
+2014,25-29 years,Male,15619,11161389,139.9
+2014,30-34 years,Female,8174,10719741,76.3
+2014,30-34 years,Male,17078,10808825,158.0
+2014,35-39 years,Female,10825,9981814,108.4
+2014,35-39 years,Male,18500,9939836,186.1
+2014,40-44 years,Female,16478,10372090,158.9
+2014,40-44 years,Male,25193,10219393,246.5
+2014,45-49 years,Female,25735,10540579,244.2
+2014,45-49 years,Male,39281,10347463,379.6
+2014,50-54 years,Female,43805,11493228,381.1
+2014,50-54 years,Male,67096,11077581,605.7
+2014,55-59 years,Female,61178,11067461,552.8
+2014,55-59 years,Male,95992,10443988,919.1
+2014,60-64 years ,Female,75432,9688238,778.6
+2014,60-64 years ,Male,116206,8877894,"1,308.9"
+2014,65-69 years,Female,93032,8076160,"1,151.9"
+2014,65-69 years,Male,129802,7249106,"1,790.6"
+2014,70-74 years,Female,109861,5973085,"1,839.3"
+2014,70-74 years,Male,138846,5099939,"2,722.5"
+2014,75-79 years,Female,132813,4410758,"3,011.1"
+2014,75-79 years,Male,149259,3511566,"4,250.5"
+2014,80-84 years,Female,175261,3378554,"5,187.5"
+2014,80-84 years,Male,167171,2381812,"7,018.6"
+2014,85-89 years,Female,216930,Not Applicable,Not Applicable
+2014,85-89 years,Male,164609,Not Applicable,Not Applicable
+2014,90-94 years,Female,192979,Not Applicable,Not Applicable
+2014,90-94 years,Male,107387,Not Applicable,Not Applicable
+2014,95-99 years,Female,86181,Not Applicable,Not Applicable
+2014,95-99 years,Male,32226,Not Applicable,Not Applicable
+2014,100+ years,Female,21351,Not Applicable,Not Applicable
+2014,100+ years,Male,4563,Not Applicable,Not Applicable
+2014,Not Stated,Female,53,Not Applicable,Not Applicable
+2014,Not Stated,Male,110,Not Applicable,Not Applicable
+2015,&lt; 1 year,Female,10447,1942904,537.7
+2015,&lt; 1 year,Male,13008,2035134,639.2
+2015,1-4 years,Female,1684,7786776,21.6
+2015,1-4 years,Male,2281,8142467,28.0
+2015,5-9 years,Female,1025,10028044,10.2
+2015,5-9 years,Male,1377,10459132,13.2
+2015,10-14 years,Female,1233,10101942,12.2
+2015,10-14 years,Male,1776,10520388,16.9
+2015,15-19 years,Female,2999,10311036,29.1
+2015,15-19 years,Male,7187,10797867,66.6
+2015,20-24 years,Female,5149,11071459,46.5
+2015,20-24 years,Male,15159,11667854,129.9
+2015,25-29 years,Female,6725,11052155,60.8
+2015,25-29 years,Male,17173,11409399,150.5
+2015,30-34 years,Female,9011,10785909,83.5
+2015,30-34 years,Male,18608,10889739,170.9
+2015,35-39 years,Female,11227,10201161,110.1
+2015,35-39 years,Male,20190,10173424,198.5
+2015,40-44 years,Female,16191,10185045,159.0
+2015,40-44 years,Male,25480,10030153,254.0
+2015,45-49 years,Female,25570,10518915,243.1
+2015,45-49 years,Male,38807,10334929,375.5
+2015,50-54 years,Female,43377,11370470,381.5
+2015,50-54 years,Male,66740,10963847,608.7
+2015,55-59 years,Female,62417,11210375,556.8
+2015,55-59 years,Male,97172,10597567,916.9
+2015,60-64 years ,Female,77742,9952697,781.1
+2015,60-64 years ,Male,120454,9117180,"1,321.2"
+2015,65-69 years,Female,97852,8471278,"1,155.1"
+2015,65-69 years,Male,137630,7596190,"1,811.8"
+2015,70-74 years,Female,114817,6186891,"1,855.8"
+2015,70-74 years,Male,144717,5296158,"2,732.5"
+2015,75-79 years,Female,136686,4512927,"3,028.8"
+2015,75-79 years,Male,153719,3610906,"4,257.1"
+2015,80-84 years,Female,177034,3386676,"5,227.4"
+2015,80-84 years,Male,170127,2412665,"7,051.4"
+2015,85-89 years,Female,221815,Not Applicable,Not Applicable
+2015,85-89 years,Male,168932,Not Applicable,Not Applicable
+2015,90-94 years,Female,201120,Not Applicable,Not Applicable
+2015,90-94 years,Male,112676,Not Applicable,Not Applicable
+2015,95-99 years,Female,92471,Not Applicable,Not Applicable
+2015,95-99 years,Male,35157,Not Applicable,Not Applicable
+2015,100+ years,Female,22591,Not Applicable,Not Applicable
+2015,100+ years,Male,4939,Not Applicable,Not Applicable
+2015,Not Stated,Female,43,Not Applicable,Not Applicable
+2015,Not Stated,Male,95,Not Applicable,Not Applicable
+2016,&lt; 1 year,Female,10294,1939667,530.7
+2016,&lt; 1 year,Male,12867,2030478,633.7
+2016,1-4 years,Female,1789,7800517,22.9
+2016,1-4 years,Male,2256,8156375,27.7
+2016,5-9 years,Female,1113,9999876,11.1
+2016,5-9 years,Male,1377,10429923,13.2
+2016,10-14 years,Female,1249,10099501,12.4
+2016,10-14 years,Male,1764,10518732,16.8
+2016,15-19 years,Female,3099,10328153,30.0
+2016,15-19 years,Male,7713,10801846,71.4
+2016,20-24 years,Female,5463,10889963,50.2
+2016,20-24 years,Male,16300,11491065,141.8
+2016,25-29 years,Female,7542,11259410,67.0
+2016,25-29 years,Male,19511,11631474,167.7
+2016,30-34 years,Female,9817,10818095,90.7
+2016,30-34 years,Male,20746,10968264,189.1
+2016,35-39 years,Female,12468,10397463,119.9
+2016,35-39 years,Male,22809,10376442,219.8
+2016,40-44 years,Female,16109,9919930,162.4
+2016,40-44 years,Male,26406,9776321,270.1
+2016,45-49 years,Female,25816,10571668,244.2
+2016,45-49 years,Male,39769,10375955,383.3
+2016,50-54 years,Female,42614,11108872,383.6
+2016,50-54 years,Male,65317,10730184,608.7
+2016,55-59 years,Female,63496,11296702,562.1
+2016,55-59 years,Male,98650,10683406,923.4
+2016,60-64 years ,Female,80565,10167404,792.4
+2016,60-64 years ,Male,123734,9315632,"1,328.2"
+2016,65-69 years,Female,102266,8883164,"1,151.2"
+2016,65-69 years,Male,144389,7936919,"1,819.2"
+2016,70-74 years,Female,117072,6356057,"1,841.9"
+2016,70-74 years,Male,148353,5454190,"2,720.0"
+2016,75-79 years,Female,138044,4644276,"2,972.3"
+2016,75-79 years,Male,156851,3723619,"4,212.3"
+2016,80-84 years,Female,174053,3412384,"5,100.6"
+2016,80-84 years,Male,167968,2453255,"6,846.7"
+2016,85-89 years,Female,216416,Not Applicable,Not Applicable
+2016,85-89 years,Male,168063,Not Applicable,Not Applicable
+2016,90-94 years,Female,197434,Not Applicable,Not Applicable
+2016,90-94 years,Male,113337,Not Applicable,Not Applicable
+2016,95-99 years,Female,94467,Not Applicable,Not Applicable
+2016,95-99 years,Male,36909,Not Applicable,Not Applicable
+2016,100+ years,Female,22790,Not Applicable,Not Applicable
+2016,100+ years,Male,5046,Not Applicable,Not Applicable
+2016,Not Stated,Female,40,Not Applicable,Not Applicable
+2016,Not Stated,Male,97,Not Applicable,Not Applicable

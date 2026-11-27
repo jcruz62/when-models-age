@@ -46,3 +46,9 @@ Deaths take 3 years to observe, so a calibration fix based on the model's own ou
 - National age-adjusted death rates cover all ages and the whole US, not the NHANES sample aged 20-79.
 - The constant-hazard assumption for partial follow-up is approximate.
 - Exam dates within a cycle are approximated by the cycle midpoint.
+
+## Addendum (added after the primary results)
+
+**Sensitivity analysis: age-matched death rates.** The primary death-rate methods use national age-adjusted rates for all ages. After seeing the primary results, we added `wonder_latest` and `wonder_trend`. They use CDC WONDER deaths and population by year, 5-year age group and sex, restricted to ages 20-79 and weighted to the training sample's age and sex mix. The timing rules and formulas are otherwise identical. This analysis was not pre-specified and is reported as a sensitivity check only.
+
+Data source: Centers for Disease Control and Prevention, National Center for Health Statistics. Underlying Cause of Death 1999-2020 on CDC WONDER Online Database, released 2021. Data are from the Multiple Cause of Death Files, 1999-2020, as compiled from data provided by the 57 vital statistics jurisdictions through the Vital Statistics Cooperative Program. Accessed at http://wonder.cdc.gov/ucd-icd10.html (national data via the WONDER API, Nov 27, 2026).
