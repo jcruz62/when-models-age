@@ -52,3 +52,11 @@ Deaths take 3 years to observe, so a calibration fix based on the model's own ou
 **Sensitivity analysis: age-matched death rates.** The primary death-rate methods use national age-adjusted rates for all ages. After seeing the primary results, we added `wonder_latest` and `wonder_trend`. They use CDC WONDER deaths and population by year, 5-year age group and sex, restricted to ages 20-79 and weighted to the training sample's age and sex mix. The timing rules and formulas are otherwise identical. This analysis was not pre-specified and is reported as a sensitivity check only.
 
 Data source: Centers for Disease Control and Prevention, National Center for Health Statistics. Underlying Cause of Death 1999-2020 on CDC WONDER Online Database, released 2021. Data are from the Multiple Cause of Death Files, 1999-2020, as compiled from data provided by the 57 vital statistics jurisdictions through the Vital Statistics Cooperative Program. Accessed at http://wonder.cdc.gov/ucd-icd10.html (national data via the WONDER API, Nov 27, 2026).
+
+## Addendum 2: other workarounds (planned before running)
+
+**A. Shorter outcome (1 year).** Each cycle is scored about 12 months after the previous cycle's exams. So a 2-year outcome gains nothing over 3 years under our timing rules: the previous cycle still isn't fully observed. Only a 1-year outcome lets the previous cycle's results be used. We refit the same lasso on 1999-2006 with death within 12 months as the outcome. Then we compare frozen, full_followup (12 months observed) and wonder_latest on the test cycles. With about a third as many deaths, the estimates are expected to be noisier. Because this changes the outcome, it answers a different question ("predict 1-year death") and is reported as exploratory.
+
+**B. Label-free performance estimation (confidence-based, as in NannyML CBPE).** For each later cycle, we estimate the AUC and the expected number of deaths from the model's own predicted risks, assuming they are calibrated. Then we compare them with the real values. Prediction: the estimated observed/expected is 1 by construction, so this method cannot see calibration drift; the estimated AUC may or may not track the real AUC.
+
+Same primary measure as above for A (mean |log O/E| over test cycles). B is descriptive.
