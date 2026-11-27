@@ -55,6 +55,22 @@ The raw data is **not** stored in this repo. `R/n01_download_nhanes.R` downloads
 - Lab shifts (e.g. RDW) explained part of the calibration drift; re-weighting to the training sample mix barely changed anything.
 - Best fixes: retraining on all previous cycles or recalibrating the intercept. Kaplan–Meier: 86% of models still reliable at 4 years, 51% at 6.
 
+### Fixing calibration in time (exploratory, after the locked test)
+
+Deaths take 3 years to observe, so a fix based on the model's own outcomes arrives about two cycles late. `n12` and `n13` compare ways to correct the model's intercept using only information available when each new cycle starts (plan written first: `report/delay_workarounds_plan.md`). Mean |log(observed/expected)| over the 3 test cycles, where lower is better:
+
+| Strategy | Error | Test cycles outside 0.8–1.25 |
+|---|---|---|
+| Frozen model | 0.145 | 1 |
+| Wait for full 3-year follow-up | 0.117 | 1 |
+| Partial follow-up (Poisson, person-time) | 0.099 | 0 |
+| CDC age-adjusted death rates, all ages | 0.074 | 0 |
+| CDC WONDER rates, ages 20–79, age/sex-matched (sensitivity) | **0.059** | 0 |
+
+- Waiting for full follow-up made 2011–12 worse: the only fully observed cycle (2007–08) showed under-prediction, so the fix pushed the wrong way.
+- A 1-year outcome was too noisy (about 28 deaths per cycle). Label-free (confidence-based) estimation cannot detect calibration drift by construction.
+- Intercept fixes leave AUC unchanged. With 3 test cycles, these results are descriptive.
+
 Every number comes from `outputs/tables/`.
 
 ## Repo structure
@@ -76,11 +92,14 @@ when-models-age/
 │   ├── n09_figures.R            # sample-mix figure
 │   ├── n10_course_methods.R     # ROC, confusion matrix, bootstrap, ridge/LDA/KNN, tree, PCA, k-means
 │   ├── n11_app_bundle.R         # saves the model used by the Shiny app
-│   └── run_all.R                # runs n01–n11 in order and saves sessionInfo()
+│   ├── n12_delay_workarounds.R  # partial follow-up and CDC death-rate recalibration
+│   ├── n13_other_workarounds.R  # 1-year outcome; label-free performance estimation
+│   └── run_all.R                # runs n01–n13 in order and saves sessionInfo()
 ├── app/
 │   └── app.R                    # interactive Shiny app
 ├── data/
 │   ├── raw/                     # downloaded NHANES files (git-ignored)
+│   ├── external/                # CDC death rates used by n12-n13 (small, tracked)
 │   └── processed/               # .rds files made by the scripts (git-ignored)
 ├── outputs/
 │   ├── figures/
@@ -134,3 +153,5 @@ shiny::runApp(appDir = "app")
 
 - National Center for Health Statistics. National Health and Nutrition Examination Survey, 1999–2016. Hyattsville, MD: CDC.
 - National Center for Health Statistics. 2019 Public-Use Linked Mortality Files. Hyattsville, MD: CDC.
+- National Center for Health Statistics. Death rates and life expectancy at birth (data.cdc.gov, dataset w9j2-ggv5).
+- Centers for Disease Control and Prevention, National Center for Health Statistics. Underlying Cause of Death 1999-2020 on CDC WONDER Online Database, released 2021. Data are from the Multiple Cause of Death Files, 1999-2020, as compiled from data provided by the 57 vital statistics jurisdictions through the Vital Statistics Cooperative Program. Accessed at http://wonder.cdc.gov/ucd-icd10.html on Nov 27, 2026.

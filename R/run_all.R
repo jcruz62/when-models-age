@@ -17,7 +17,9 @@ scripts_in_order <- c(
   "n08_early_warning.R",     # rolling-origin time to failure (slowest)
   "n09_figures.R",           # sample-mix figure
   "n10_course_methods.R",    # course-method diagnostics (ROC, PCA, k-means...)
-  "n11_app_bundle.R"         # saves the model the Shiny app's "Try it" tab uses
+  "n11_app_bundle.R",        # saves the model the Shiny app's "Try it" tab uses
+  "n12_delay_workarounds.R", # partial follow-up and CDC death-rate recalibration
+  "n13_other_workarounds.R"  # 1-year outcome; label-free performance estimation
 )
 
 for (script_name in scripts_in_order) {
