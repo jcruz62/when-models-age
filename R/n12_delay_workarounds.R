@@ -1,0 +1,251 @@
+# =============================================================================
+# n12_delay_workarounds.R  (NHANES, exploratory, after the locked test)
+#
+# Deaths take 3 years to observe, so a calibration fix based on the model's
+# own outcomes arrives about two cycles late. This script tries two ways to
+# correct calibration SOONER, using only information available when each new
+# cycle starts. Plan written first: report/delay_workarounds_plan.md
+#
+# Strategies (all keep the lasso's coefficients; only the intercept moves):
+#   frozen             the 1999-2006 lasso, nothing changed
+#   full_followup      intercept fix from people with all 36 months observed
+#   partial_followup   intercept fix from everyone examined so far, each with
+#                      the follow-up observed by scoring time (up to 36 months)
+#   death_rate_latest  shift by CDC US death rates: 2 latest published years
+#                      vs the training period
+#   death_rate_trend   same, but extrapolating the 1999-on trend to the new
+#                      cycle's 3-year outcome window
+#
+# Input:  data/external/cdc_age_adjusted_death_rates.csv
+#         (CDC/NCHS "Death rates and life expectancy at birth", data.cdc.gov,
+#          dataset w9j2-ggv5; age-adjusted deaths per 100,000)
+# Output: outputs/tables/n12_delay_workarounds.csv
+#         outputs/tables/n12_delay_workarounds_summary.csv
+# =============================================================================
+
+source(file = here::here("R", "n00_nhanes_setup.R"))
+set.seed(seed = MASTER_SEED)
+
+PUBLICATION_LAG_YEARS <- 3   # primary; the sensitivity run uses 2
+N_BOOTSTRAP <- 1000
+LATER_CYCLES <- c(VALIDATE_CYCLES, TEST_CYCLES)
+
+train_df <- nhanes[nhanes$period == "train", ]
+# fit_nhanes_model() sets its own seed, so this is the same lasso as n04
+lasso_fit <- fit_nhanes_model(model_name = "lasso", train_rows = train_df)
+
+death_rates <- read_csv(
+  file = here::here("data", "external", "cdc_age_adjusted_death_rates.csv"),
+  show_col_types = FALSE
+)
+
+
+# ---- 1. Timing helpers -------------------------------------------------------
+
+# First calendar year of a cycle: "2011-2012" -> 2011
+cycle_start_year <- function(cycle_label) {
+  return(as.numeric(substr(x = cycle_label, start = 1, stop = 4)))
+}
+
+# Exam date, in years, set to the middle of the cycle (Jan 1 of its second
+# year). Public NHANES only gives a 6-month exam window, not the date.
+exam_time <- function(cycle_label) {
+  return(cycle_start_year(cycle_label = cycle_label) + 1)
+}
+
+# A cycle is scored at the start of its first year (Jan 1)
+scoring_time <- function(cycle_label) {
+  return(cycle_start_year(cycle_label = cycle_label))
+}
+
+# Calendar years covered by a cycle's 3-year outcome window
+outcome_years <- function(cycle_label) {
+  first_year <- exam_time(cycle_label = cycle_label)
+  return(first_year:(first_year + 2))
+}
+
+
+# ---- 2. Risk helpers -----------------------------------------------------------
+
+logit <- function(prob) {
+  # Keep prob away from exactly 0 or 1, where log-odds would be infinite
+  prob <- pmax(prob, 1e-6)
+  prob <- pmin(prob, 1 - 1e-6)
+  return(log(prob / (1 - prob)))
+}
+inverse_logit <- function(z) {
+  return(1 / (1 + exp(-z)))
+}
+
+# Scale the hazard by k: a 3-year risk p becomes 1 - (1 - p)^k
+scale_hazard <- function(risk, k) {
+  return(1 - (1 - risk)^k)
+}
+
+brier_score <- function(outcome, risk) {
+  return(mean((risk - outcome)^2))
+}
+
+
+# ---- 3. Method: intercept fix from follow-up observed so far -----------------
+# Poisson model  deaths ~ 1 + offset(log(expected hazard)).
+# Expected cumulative hazard over the observed months, assuming a constant
+# hazard over the 3 years:  -log(1 - p) * months_observed / 36.
+# exp(intercept) = k, how much higher (k > 1) or lower (k < 1) the real
+# death rate is than the model expects.
+
+followup_factor <- function(new_cycle, partial_allowed) {
+  score_at <- scoring_time(cycle_label = new_cycle)
+
+  # Update data: post-training people examined before scoring time
+  candidate_cycles <- LATER_CYCLES[exam_time(cycle_label = LATER_CYCLES) < score_at]
+  if (length(candidate_cycles) == 0) {
+    return(list(k = 1, n_people = 0, n_deaths = 0, cycles_used = ""))
+  }
+  rows <- nhanes[nhanes$cycle %in% candidate_cycles, ]
+
+  # Months of follow-up visible at scoring time, capped at 36
+  months_visible <- (score_at - exam_time(cycle_label = rows$cycle)) * 12
+  months_observed <- pmin(months_visible, 36)
+  if (!partial_allowed) {
+    # Only people whose full 36 months are already observed
+    keep <- months_visible >= 36
+    rows <- rows[keep, ]
+    months_observed <- months_observed[keep]
+  }
+  if (nrow(rows) == 0) {
+    return(list(k = 1, n_people = 0, n_deaths = 0, cycles_used = ""))
+  }
+
+  # A death counts only if it happened within the observed months
+  died_observed <- as.integer(rows$mortstat == 1 & rows$permth_exm <= months_observed)
+  risk <- predict_risk(fit = lasso_fit, new_rows = rows)
+  expected_hazard <- -log(1 - risk) * months_observed / 36
+
+  poisson_fit <- glm(formula = died_observed ~ 1,
+                     family = poisson(link = "log"),
+                     offset = log(expected_hazard))
+  k <- exp(coef(poisson_fit)[[1]])
+
+  return(list(k = k, n_people = nrow(rows), n_deaths = sum(died_observed),
+              cycles_used = paste(unique(rows$cycle), collapse = " + ")))
+}
+
+
+# ---- 4. Method: shift by published US death rates -------------------------------
+
+# Reference: mean rate over the training cycles' 3-year outcome windows
+training_years <- unlist(lapply(X = TRAIN_CYCLES, FUN = outcome_years))
+training_rate <- mean(death_rates$age_adjusted_death_rate[
+  match(x = training_years, table = death_rates$year)
+])
+
+death_rate_shift <- function(new_cycle, method, lag_years) {
+  latest_published <- scoring_time(cycle_label = new_cycle) - lag_years
+  published <- death_rates[death_rates$year >= 1999 & death_rates$year <= latest_published, ]
+
+  target_rate <- NULL
+  if (method == "latest") {
+    # Mean of the 2 most recent published years
+    recent <- published[published$year >= latest_published - 1, ]
+    target_rate <- mean(recent$age_adjusted_death_rate)
+  } else if (method == "trend") {
+    # Log-linear trend over the published years, extrapolated to the
+    # new cycle's outcome window
+    trend_fit <- lm(formula = log(age_adjusted_death_rate) ~ year, data = published)
+    future <- data.frame(year = outcome_years(cycle_label = new_cycle))
+    target_rate <- mean(exp(predict(object = trend_fit, newdata = future)))
+  }
+
+  # With about 2% deaths, an odds ratio and a rate ratio are nearly equal,
+  # so the log-odds are shifted by the log of the rate ratio
+  return(list(shift = log(target_rate / training_rate),
+              target_rate = target_rate, latest_published = latest_published))
+}
+
+
+# ---- 5. Score every later cycle with every strategy ------------------------------
+
+bootstrap_oe_ci <- function(outcome, risk) {
+  oe_values <- numeric(length = N_BOOTSTRAP)
+  for (b in seq_len(N_BOOTSTRAP)) {
+    picked <- sample(x = length(outcome), size = length(outcome), replace = TRUE)
+    oe_values[b] <- observed_expected(outcome = outcome[picked], risk = risk[picked])
+  }
+  return(quantile(x = oe_values, probs = c(0.025, 0.975)))
+}
+
+run_all_strategies <- function(lag_years) {
+  result_rows <- list()
+  for (c_new in LATER_CYCLES) {
+    rows <- nhanes[nhanes$cycle == c_new, ]
+    frozen_risk <- predict_risk(fit = lasso_fit, new_rows = rows)
+
+    full <- followup_factor(new_cycle = c_new, partial_allowed = FALSE)
+    partial <- followup_factor(new_cycle = c_new, partial_allowed = TRUE)
+    latest <- death_rate_shift(new_cycle = c_new, method = "latest", lag_years = lag_years)
+    trend <- death_rate_shift(new_cycle = c_new, method = "trend", lag_years = lag_years)
+
+    risks <- list(
+      frozen = frozen_risk,
+      full_followup = scale_hazard(risk = frozen_risk, k = full$k),
+      partial_followup = scale_hazard(risk = frozen_risk, k = partial$k),
+      death_rate_latest = inverse_logit(z = logit(prob = frozen_risk) + latest$shift),
+      death_rate_trend = inverse_logit(z = logit(prob = frozen_risk) + trend$shift)
+    )
+    adjustment <- c(frozen = 1, full_followup = full$k, partial_followup = partial$k,
+                    death_rate_latest = exp(latest$shift), death_rate_trend = exp(trend$shift))
+    information <- c(
+      frozen = "none",
+      full_followup = paste0(full$cycles_used, " (", full$n_deaths, " deaths)"),
+      partial_followup = paste0(partial$cycles_used, " (", partial$n_deaths, " deaths)"),
+      death_rate_latest = paste0("CDC rates to ", latest$latest_published),
+      death_rate_trend = paste0("CDC trend 1999-", trend$latest_published)
+    )
+
+    for (strategy in names(risks)) {
+      oe <- observed_expected(outcome = rows$death_3y, risk = risks[[strategy]])
+      oe_ci <- bootstrap_oe_ci(outcome = rows$death_3y, risk = risks[[strategy]])
+      result_rows[[length(result_rows) + 1]] <- data.frame(
+        lag_years = lag_years,
+        cycle = c_new,
+        period = ifelse(test = c_new %in% TEST_CYCLES, yes = "test", no = "validate"),
+        strategy = strategy,
+        information_used = information[[strategy]],
+        risk_multiplier = adjustment[[strategy]],
+        observed_expected = oe,
+        oe_low = oe_ci[[1]],
+        oe_high = oe_ci[[2]],
+        abs_log_oe = abs(log(oe)),
+        miscalibrated = (oe < 0.8) | (oe > 1.25),
+        brier = brier_score(outcome = rows$death_3y, risk = risks[[strategy]]),
+        auc = auc_of(outcome = rows$death_3y, risk = risks[[strategy]])
+      )
+    }
+    cat("lag", lag_years, "|", c_new, "done\n")
+  }
+  return(bind_rows(result_rows))
+}
+
+primary <- run_all_strategies(lag_years = PUBLICATION_LAG_YEARS)
+sensitivity <- run_all_strategies(lag_years = 2)
+by_cycle <- bind_rows(primary, sensitivity)
+write_csv(x = by_cycle, file = file.path(path_tables, "n12_delay_workarounds.csv"))
+
+# Summary over the 3 test cycles (primary measure: mean |log O/E|)
+summary_table <- by_cycle |>
+  filter(period == "test") |>
+  group_by(lag_years, strategy) |>
+  summarise(
+    mean_abs_log_oe = mean(abs_log_oe),
+    min_oe = min(observed_expected),
+    max_oe = max(observed_expected),
+    cycles_miscalibrated = sum(miscalibrated),
+    mean_brier = mean(brier),
+    mean_auc = mean(auc),
+    .groups = "drop"
+  ) |>
+  arrange(lag_years, mean_abs_log_oe)
+print(as.data.frame(summary_table), digits = 3)
+write_csv(x = summary_table, file = file.path(path_tables, "n12_delay_workarounds_summary.csv"))
+cat("Training-period US death rate (per 100,000):", round(training_rate, 1), "\n")
