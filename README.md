@@ -104,7 +104,10 @@ when-models-age/
 ├── outputs/
 │   ├── figures/
 │   └── tables/
-├── report/                      # course report notes
+├── report/
+│   ├── when_models_age_report.md    # draft report (Markdown, figures linked from outputs/)
+│   ├── when_models_age_report.docx  # same draft, figures embedded
+│   └── delay_workarounds_plan.md    # n12-n13 analysis plan, written before results
 └── python/                      # planned Python port (after the course)
 ```
 
@@ -116,7 +119,16 @@ when-models-age/
    ```r
    source("R/run_all.R")
    ```
-   The first run installs any missing packages and downloads about 100 MB from cdc.gov. The whole pipeline takes about 50 minutes; `n08` is the slowest.
+   The first run installs any missing packages and downloads about 100 MB from cdc.gov. The whole pipeline takes about 50 minutes; `n08` is the slowest. When it finishes, package versions are saved to `outputs/session_info.txt`.
+4. To resume after a failure without redoing earlier scripts, set `start_from` first:
+   ```r
+   start_from <- "n06_crp_case.R"
+   source("R/run_all.R")
+   ```
+
+### Reproducibility check (Nov 28, 2026)
+
+A full rerun of `run_all.R` reproduced every lasso result exactly (n03-n13). Random-forest AUCs moved by up to 0.01 and the size-matched drift thresholds in the 4th decimal (both rely on random draws); no conclusion or alarm changed. The rerun also fixed `n06`, which now sources `n00_nhanes_setup.R` with `local = TRUE` so the helpers see the CRP-augmented predictor list when run through `run_all.R`.
 
 ## Interactive app
 

@@ -17,7 +17,11 @@
 # Output: outputs/tables/n06_crp_case.csv
 # =============================================================================
 
-source(file = here::here("R", "n00_nhanes_setup.R"))
+# local = TRUE defines the setup helpers (fit_nhanes_model, transform_predictors)
+# in THIS script's environment, so they see the CRP-augmented PREDICTORS below.
+# Without it, run_all.R puts the helpers in the global environment and they
+# silently use the original PREDICTORS (no "crp" column).
+source(file = here::here("R", "n00_nhanes_setup.R"), local = TRUE)
 set.seed(seed = MASTER_SEED)
 
 # Training and validation CRP is in mg/dL already

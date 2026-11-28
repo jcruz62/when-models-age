@@ -22,7 +22,22 @@ scripts_in_order <- c(
   "n13_other_workarounds.R"  # 1-year outcome; label-free performance estimation
 )
 
-for (script_name in scripts_in_order) {
+# ---- Resume option ----------------------------------------------------------
+# To pick up after a failure without redoing earlier scripts, set start_from in
+# the console before sourcing this file, e.g.
+#   start_from <- "n06_crp_case.R"
+#   source(file = here::here("R", "run_all.R"))
+# If start_from is not set, the full pipeline runs from n01.
+if (!exists(x = "start_from")) {
+  start_from <- scripts_in_order[1]
+}
+start_position <- match(x = start_from, table = scripts_in_order)
+if (is.na(start_position)) {
+  stop("start_from must be one of: ", paste(scripts_in_order, collapse = ", "))
+}
+scripts_to_run <- scripts_in_order[start_position:length(scripts_in_order)]
+
+for (script_name in scripts_to_run) {
   cat("\n=====", script_name, "=====\n")
   # local = new.env() runs each script in a fresh environment, so leftover
   # objects from one script can't silently affect the next.
