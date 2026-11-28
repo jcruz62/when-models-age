@@ -2,7 +2,7 @@
 
 > Exported from the Claude doc "When Models Age: Drift Alarms and a Blood-Test Mortality Model in NHANES 1999–2016 (draft report)" on Nov 28, 2026. The doc is the working copy; `when_models_age_report.docx` is the same export with figures embedded.
 
-Jade Cruz, Yiyi (Chloe) \[last name\] · PHB 227 final project draft · Nov 22, 2026
+Jade Cruz, Yiyi (Chloe) Zhu · PHB 227 final project draft · Nov 22, 2026
 
 ## Abstract
 
@@ -175,11 +175,13 @@ Across seven lasso timelines (28 monitored cycles; 8 harmful, 7 miscalibrated), 
 
 **A link to survival analysis.** “How long does a model stay reliable?” is a time-to-event question. Treating each model as a subject, the end of training as time zero and the first failing cycle as the event, about half of the models were still reliable six years after training. Larger collections of deployed models would allow Cox models with drift scores as time-varying covariates.
 
+**Strengths.** The model, the harm cutoff and the alarm rules were committed before the 2011–2016 cycles were scored, so the test results were not tuned on the cycles they describe. Splitting by time rather than at random mirrors how a model is used after it is built. Deaths came from linked national death records, not self-report. Harm and miscalibration were defined in advance, and the delay workarounds followed a plan written before their results. Because NHANES documents its own sampling and unit changes, alarms could be compared with known changes rather than only with each other.
+
 **Limitations.** Analyses were unweighted, so they describe the examined sample rather than the U.S. population. There were only five later cycles; the one harmful cycle sits at the cutoff and the confidence intervals overlap. The public-use mortality files perturb follow-up time for some records (vital status is not perturbed). The 3-year outcome leaves a few survivors with 34–35 months of follow-up. Laboratory changes were inferred from shifts in the data rather than linked to specific documented method changes for each test. The explanatory analyses, the CRP case study, the fixes and the time-to-failure analysis were done after the final test and are exploratory, and fixes that use outcomes assume the previous cycle's deaths are known, which in practice takes about three years. The death-rate fixes use national rates rather than rates for our sample, and were judged on only three test cycles; the age-matched version was added after the main results. Our earlier analysis of gas-sensor drift data reached a similar conclusion about misleading alarms but found much faster model failure, so results depend on the setting.
 
 **Future work.** Per-biomarker alarms for important inputs; testing the age-matched death-rate correction on more cycles and other models, alone and combined with partial follow-up; survey-weighted performance; Cox models with longer follow-up; and linking each laboratory shift to the CDC's documented method changes.
 
-**Conclusion.** Changes in a clinical model's inputs were common and usually harmless. Checking the model's predictions and calibration before acting, and correcting laboratory shifts, is a cheaper and more reliable response to drift alarms than retraining on every alert. When outcomes are delayed, published death rates offer a way to keep calibration on track without waiting for them.
+**Conclusion.** Our main question was whether monitoring can tell input changes that harm a model from changes that only trigger alerts. An alarm on the blood tests alone could not: it fired in all five later cycles, three of them fine (H2 supported). Adding a check on the model's own predicted risks removed two of those three false alarms while still catching both failing cycles (H4 partly supported, on five cycles). The model's ranking held for a decade while its calibration drifted (H1 weakly supported), partly from laboratory shifts such as RDW and partly from a lower death rate that no input monitor could see (H3 partly supported). In practice, a drift alarm should prompt a check of predicted risks and calibration rather than automatic retraining, which needs outcomes that arrive years late. When outcomes are delayed, shifting the intercept by published death rates kept calibration within range in our three test cycles; this should be tested on more cycles before it is relied on.
 
 ## References
 
