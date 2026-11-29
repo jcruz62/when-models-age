@@ -2,7 +2,7 @@
 
 - `when_models_age_report.md`: draft report (Markdown). Figures are linked from `outputs/figures/`.
 - `when_models_age_report.docx`: the same draft as a Word file, figures embedded.
-- `figures/`: the sample-flow (CONSORT) and design-workflow diagrams drawn in the report doc.
+- `figures/`: the sample-flow (CONSORT) and design-workflow diagrams drawn in the report doc. The same diagrams are drawn in R by `R/n14_diagrams.R` (`outputs/figures/n14_consort.png`, `n14_workflow.png`), with every count read from n02's tables.
 - `delay_workarounds_plan.md`: analysis plan for n12-n13, written before those results existed.
 
 The working copy of the report is the Claude doc "When Models Age: Drift Alarms and a Blood-Test Mortality Model in NHANES 1999–2016 (draft report)". Re-export it here after edits.

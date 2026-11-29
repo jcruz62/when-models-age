@@ -150,7 +150,13 @@ for (label in names(inclusion_conditions)) {
   keep <- keep & inclusion_conditions[[label]]
   steps[[label]] <- data.frame(step = label, remaining = sum(keep))
 }
-print(bind_rows(steps))
+exclusions <- bind_rows(steps)
+# excluded = people lost at this step: the previous step's count minus this one.
+# lag() shifts the column down one row, so the first step has no previous count (NA).
+exclusions$excluded <- dplyr::lag(x = exclusions$remaining) - exclusions$remaining
+print(exclusions)
+# Saved so n14_diagrams.R can draw the CONSORT-style sample flow from real counts
+write_csv(x = exclusions, file = file.path(path_tables, "n02_exclusions.csv"))
 
 nhanes <- all_people[keep, ]
 nhanes$death_3y <- as.integer(nhanes$mortstat == 1 & nhanes$permth_exm <= 36)
