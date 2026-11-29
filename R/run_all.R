@@ -20,7 +20,7 @@ scripts_in_order <- c(
   "n11_app_bundle.R",        # saves the model the Shiny app's "Try it" tab uses
   "n12_delay_workarounds.R", # partial follow-up and CDC death-rate recalibration
   "n13_other_workarounds.R", # 1-year outcome; label-free performance estimation
-  "n14_diagrams.R"           # CONSORT sample flow and design workflow diagrams
+  "n14_diagrams.R"           # participant flow (STROBE) and design workflow diagrams
 )
 
 # ---- Resume option ----------------------------------------------------------

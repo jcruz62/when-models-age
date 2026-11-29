@@ -222,9 +222,9 @@ Across seven lasso timelines (28 monitored cycles; 8 harmful, 7 miscalibrated), 
 
 Tables 1–6 appear in Results. Figures were produced by the R scripts (outputs/figures).
 
-**Figure A1.** Sample flow (CONSORT-style). MEC = mobile examination center. Drawn by n14_diagrams.R from the counts saved by n02_build_nhanes.R.
+**Figure A1.** Participant flow diagram (STROBE). MEC = mobile examination center. Drawn by n14_diagrams.R from the counts saved by n02_build_nhanes.R.
 
-![Sample flow, CONSORT-style](../outputs/figures/n14_consort.png)
+![Participant flow diagram](../outputs/figures/n14_participant_flow.png)
 
 **Figure A2.** Study design and monitoring workflow: all choices are fixed on 1999–2010 before the test cycles are scored; each later cycle goes through the input alarm and the output check before any fix.
 
