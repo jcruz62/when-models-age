@@ -4,7 +4,8 @@
 #    so nothing is typed in by hand.
 # 2. Study design and monitoring workflow (a fixed diagram, no data).
 # Inputs:  outputs/tables/n02_exclusions.csv, outputs/tables/n02_cohort_by_cycle.csv
-# Outputs: outputs/figures/n14_consort.png, outputs/figures/n14_workflow.png
+# Outputs: outputs/figures/n14_consort.png (report), n14_consort_wide.png (slide),
+#          outputs/figures/n14_workflow.png
 # Only needs the two small tables, not nhanes.rds, so it sources 00_setup.R
 # (packages, folder paths) rather than n00_nhanes_setup.R.
 #
@@ -196,6 +197,86 @@ figure_consort <- ggplot() +
 ggsave(filename = file.path(path_figures, "n14_consort.png"), plot = figure_consort,
        width = 8, height = 8.5, dpi = 150)
 
+# ---- Wide version for a 16:9 slide ---------------------------------------------
+# Same counts, laid out left to right: kept steps in a row, exclusions below the
+# arrows between them, and the time split underneath. Shorter wording so the
+# text can be large enough to read on a projector.
+short_kept <- c("All participants", "Aged 20-79", "Examined (MEC)", "Not pregnant",
+                "Linkage eligible", "Final sample")
+short_excluded <- c("under 20 or over 79", "no MEC exam", "pregnant",
+                    "not linkable", "missing a lab test")
+box_step <- 2.45                   # horizontal distance between kept boxes
+
+wide_kept <- data.frame(
+  x = box_step * (seq_len(n_steps) - 1),
+  y = 0,
+  w = 2.1,
+  h = 1,
+  label = paste0(short_kept, "\n", with_commas(n = exclusions$remaining))
+)
+wide_excluded <- data.frame(
+  x = wide_kept$x[-n_steps] + box_step / 2,
+  y = -1.7,
+  w = 2.1,
+  h = 0.9,
+  label = paste0(short_excluded, "\n-", with_commas(n = exclusions$excluded[excluded_rows]))
+)
+wide_split <- data.frame(
+  x = c(5.0, 8.15, 11.3),
+  y = -3.6,
+  w = 3,
+  h = 1,
+  label = split_boxes$label
+)
+
+wide_right_arrows <- data.frame(
+  x = wide_kept$x[-n_steps] + 1.05, xend = wide_kept$x[-1] - 1.05,
+  y = 0, yend = 0
+)
+wide_down_arrows <- data.frame(
+  x = wide_excluded$x, xend = wide_excluded$x,
+  y = 0, yend = wide_excluded$y + wide_excluded$h / 2
+)
+wide_branch_y <- -2.75
+final_x <- wide_kept$x[n_steps]
+wide_split_arrows <- data.frame(
+  x = wide_split$x, xend = wide_split$x,
+  y = wide_branch_y, yend = wide_split$y + wide_split$h / 2
+)
+wide_branch_lines <- data.frame(
+  x = c(final_x, min(wide_split$x)),
+  xend = c(final_x, final_x),
+  y = c(-0.5, wide_branch_y),
+  yend = c(wide_branch_y, wide_branch_y)
+)
+
+figure_consort_wide <- ggplot() +
+  geom_segment(data = wide_branch_lines,
+               mapping = aes(x = x, y = y, xend = xend, yend = yend),
+               colour = colour_muted, linewidth = 0.6) +
+  add_arrows(arrows = wide_right_arrows) +
+  add_arrows(arrows = wide_down_arrows) +
+  add_arrows(arrows = wide_split_arrows) +
+  add_boxes(boxes = wide_kept[-n_steps, ], box_fill = colour_fill,
+            box_line = colour_muted, line_type = "solid", text_size = 4.6,
+            text_colour = colour_ink, font_face = "plain") +
+  add_boxes(boxes = wide_kept[n_steps, ], box_fill = colour_tint,
+            box_line = colour_accent, line_type = "solid", text_size = 4.6,
+            text_colour = colour_ink, font_face = "bold") +
+  add_boxes(boxes = wide_excluded, box_fill = "white", box_line = colour_muted,
+            line_type = "dashed", text_size = 4.2, text_colour = colour_muted,
+            font_face = "plain") +
+  add_boxes(boxes = wide_split, box_fill = colour_fill, box_line = colour_muted,
+            line_type = "solid", text_size = 4.4, text_colour = colour_ink,
+            font_face = "plain") +
+  coord_cartesian(xlim = c(-1.1, 13.4), ylim = c(-4.2, 0.6)) +
+  theme_void() +
+  theme(plot.background = element_rect(fill = "white", colour = NA),
+        plot.margin = margin(t = 6, r = 6, b = 6, l = 6))
+
+ggsave(filename = file.path(path_figures, "n14_consort_wide.png"),
+       plot = figure_consort_wide, width = 13.3, height = 4.6, dpi = 150)
+
 # =============================================================================
 # 2. Study design and monitoring workflow
 # =============================================================================
@@ -268,4 +349,4 @@ figure_workflow <- ggplot() +
 ggsave(filename = file.path(path_figures, "n14_workflow.png"), plot = figure_workflow,
        width = 9, height = 4.2, dpi = 150)
 
-cat("Saved n14_consort.png and n14_workflow.png\n")
+cat("Saved n14_consort.png, n14_consort_wide.png and n14_workflow.png\n")
