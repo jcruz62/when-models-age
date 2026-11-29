@@ -1,7 +1,5 @@
 # When Models Age: Drift Alarms and a Blood-Test Mortality Model in NHANES 1999–2016
 
-> Exported from the Claude doc "When Models Age: Drift Alarms and a Blood-Test Mortality Model in NHANES 1999–2016 (draft report)" on Nov 28, 2026. The doc is the working copy; `when_models_age_report.docx` is the same export with figures embedded.
-
 Jade Cruz, Yiyi (Chloe) Zhu · PHB 227 final project draft · Nov 22, 2026
 
 ## Abstract
