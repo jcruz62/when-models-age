@@ -94,7 +94,8 @@ when-models-age/
 │   ├── n11_app_bundle.R         # saves the model used by the Shiny app
 │   ├── n12_delay_workarounds.R  # partial follow-up and CDC death-rate recalibration
 │   ├── n13_other_workarounds.R  # 1-year outcome; label-free performance estimation
-│   └── run_all.R                # runs n01–n13 in order and saves sessionInfo()
+│   ├── n14_diagrams.R           # CONSORT sample flow and design workflow (ggplot2)
+│   └── run_all.R                # runs n01–n14 in order and saves sessionInfo()
 ├── app/
 │   └── app.R                    # interactive Shiny app
 ├── data/
@@ -107,6 +108,7 @@ when-models-age/
 ├── report/
 │   ├── when_models_age_report.md    # draft report (Markdown, figures linked from outputs/)
 │   ├── when_models_age_report.docx  # same draft, figures embedded
+│   ├── figures/                     # sample-flow and workflow diagrams
 │   └── delay_workarounds_plan.md    # n12-n13 analysis plan, written before results
 └── python/                      # planned Python port (after the course)
 ```
