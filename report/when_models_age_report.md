@@ -1,5 +1,7 @@
 # When Models Age: Drift Alarms and a Blood-Test Mortality Model in NHANES 1999–2016
 
+> Exported from the Claude doc "When Models Age: Drift Alarms and a Blood-Test Mortality Model in NHANES 1999–2016 (draft report)" on Nov 28, 2026. The doc is the working copy; `when_models_age_report.docx` is the same export with figures embedded.
+
 Jade Cruz, Yiyi (Chloe) Zhu · PHB 227 final project draft · Nov 22, 2026
 
 ## Abstract
@@ -117,6 +119,19 @@ The rule caught about half to two-thirds of deaths with stable specificity. PPV 
 
 The input alarm fired in all five later cycles (median D 0.049–0.081 against thresholds of about 0.014), including the three cycles in which the model was neither harmful nor miscalibrated. The demographic-adjusted version also fired in all five, so the alarms reflect changes in measured values, not only in who was sampled. The output check did not fire in 2007–2010 and fired in all three test cycles; the two-step alert therefore caught the borderline-harmful and the miscalibrated cycle, with one false alarm among the three fine cycles (2015–2016), compared with three for the input alarm. Treated as a diagnostic test of model failure (harmful or miscalibrated), the input alarm had sensitivity 2/2 and specificity 0/3, and the two-step alert sensitivity 2/2 and specificity 2/3. H2 was supported on real data; H4 was partly supported.
 
+**Table 6. Each later cycle's status and what each alarm did.**
+
+| Cycle     | AUC   | O/E  | Model status                 | Input alarm                 | Two-step alert              |
+|-----------|-------|------|------------------------------|-----------------------------|-----------------------------|
+| 2007–2008 | 0.887 | 1.18 | Fine                         | False alarm                 | Correctly quiet             |
+| 2009–2010 | 0.853 | 0.85 | Fine                         | False alarm                 | Correctly quiet             |
+| 2011–2012 | 0.824 | 0.79 | Failed (miscalibrated)       | Caught                      | Caught                      |
+| 2013–2014 | 0.820 | 0.91 | Failed (harmful, borderline) | Caught                      | Caught                      |
+| 2015–2016 | 0.862 | 0.89 | Fine                         | False alarm                 | False alarm                 |
+| Total     |       |      | 2 failed, 3 fine             | 2 of 2 caught, 0 of 3 quiet | 2 of 2 caught, 2 of 3 quiet |
+
+Failed = harmful (AUC below 0.820) or miscalibrated (O/E outside 0.8–1.25). Caught failures give sensitivity; fine cycles left quiet give specificity. With five cycles these are descriptive counts.
+
 ### H3: what explained the changes (exploratory)
 
 **Table 2. Lasso performance with each change undone.**
@@ -207,61 +222,73 @@ Across seven lasso timelines (28 monitored cycles; 8 harmful, 7 miscalibrated), 
 
 ## Appendix
 
-Tables 1–5 appear in Results. Figures were produced by the R scripts (outputs/figures).
+Tables 1–6 appear in Results. Figures were produced by the R scripts (outputs/figures).
 
-**Figure A1.** Race and ethnicity make-up of the analysis sample by cycle; the Asian American oversample begins in 2011–2012.
+**Figure A1.** Sample flow (CONSORT-style). MEC = mobile examination center. Counts from n02_build_nhanes.R.
+
+![sample flow · five exclusions, then the time split](figures/sample_flow.png)
+
+sample flow · five exclusions, then the time split
+
+**Figure A2.** Study design and monitoring workflow: all choices are fixed on 1999–2010 before the test cycles are scored; each later cycle goes through the input alarm and the output check before any fix.
+
+![study design and monitoring workflow](figures/design_workflow.png)
+
+study design and monitoring workflow
+
+**Figure A3.** Race and ethnicity make-up of the analysis sample by cycle; the Asian American oversample begins in 2011–2012.
 
 ![Sample make-up by cycle](../outputs/figures/n09_sample_mix.png)
 
-**Figure A2.** AUC for 3-year death by cycle for the four locked models, with the lasso's DeLong 95% CIs and the harm cutoff (dashed).
+**Figure A4.** AUC for 3-year death by cycle for the four locked models, with the lasso's DeLong 95% CIs and the harm cutoff (dashed).
 
 ![AUC by cycle](../outputs/figures/n04_auc.png)
 
-**Figure A3.** Lasso calibration by cycle: observed / expected deaths, with the 0.8–1.25 band.
+**Figure A5.** Lasso calibration by cycle: observed / expected deaths, with the 0.8–1.25 band.
 
 ![Lasso calibration by cycle](../outputs/figures/n04_calibration.png)
 
-**Figure A4.** Lasso ROC curves for the five later cycles.
+**Figure A6.** Lasso ROC curves for the five later cycles.
 
 ![Lasso ROC curves](../outputs/figures/n10_roc.png)
 
-**Figure A5.** Lasso: 5-fold cross-validated AUC across the penalty λ (number of predictors kept on top).
+**Figure A7.** Lasso: 5-fold cross-validated AUC across the penalty λ (number of predictors kept on top).
 
 ![Lasso cross-validation curve](../outputs/figures/n10_lasso_cv.png)
 
-**Figure A6.** Lasso: the 15 largest coefficients (log-odds of death per 1 SD).
+**Figure A8.** Lasso: the 15 largest coefficients (log-odds of death per 1 SD).
 
 ![Lasso coefficients](../outputs/figures/n10_lasso_coefs.png)
 
-**Figure A7.** KNN: 5-fold cross-validated AUC by number of neighbours k.
+**Figure A9.** KNN: 5-fold cross-validated AUC by number of neighbours k.
 
 ![KNN AUC by k](../outputs/figures/n10_knn_k.png)
 
-**Figure A8.** Pruned classification tree (equal priors), 1999–2006; predictor values are standardized.
+**Figure A10.** Pruned classification tree (equal priors), 1999–2006; predictor values are standardized.
 
 ![Pruned classification tree](../outputs/figures/n10_tree.png)
 
-**Figure A9.** Random forest: 15 most important predictors (mean decrease in Gini impurity).
+**Figure A11.** Random forest: 15 most important predictors (mean decrease in Gini impurity).
 
 ![Random forest variable importance](../outputs/figures/n10_forest_importance.png)
 
-**Figure A10.** PCA of the 43 blood tests: variance explained by each component and cumulatively.
+**Figure A12.** PCA of the 43 blood tests: variance explained by each component and cumulatively.
 
 ![PCA scree plot](../outputs/figures/n10_pca_scree.png)
 
-**Figure A11.** PCA scores (PC1 vs PC2), 1999–2006, all deaths and 2,000 random survivors.
+**Figure A13.** PCA scores (PC1 vs PC2), 1999–2006, all deaths and 2,000 random survivors.
 
 ![PCA scores](../outputs/figures/n10_pca_scores.png)
 
-**Figure A12.** Share of adults in each k-means blood-profile cluster by cycle.
+**Figure A14.** Share of adults in each k-means blood-profile cluster by cycle.
 
 ![k-means cluster shares by cycle](../outputs/figures/n10_kmeans_shares.png)
 
-**Figure A13.** Contribution of each predictor to the change in the lasso's risk score (log-odds) relative to 1999–2006.
+**Figure A15.** Contribution of each predictor to the change in the lasso's risk score (log-odds) relative to 1999–2006.
 
 ![Risk-score shift by predictor](../outputs/figures/n05_score_shift.png)
 
-**Figure A14.** Kaplan–Meier curves of years from end of training to first failure, seven lasso timelines.
+**Figure A16.** Kaplan–Meier curves of years from end of training to first failure, seven lasso timelines.
 
 ![Kaplan-Meier time to failure](../outputs/figures/n08_time_to_failure.png)
 

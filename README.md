@@ -107,6 +107,7 @@ when-models-age/
 ├── report/
 │   ├── when_models_age_report.md    # draft report (Markdown, figures linked from outputs/)
 │   ├── when_models_age_report.docx  # same draft, figures embedded
+│   ├── figures/                     # sample-flow and workflow diagrams
 │   └── delay_workarounds_plan.md    # n12-n13 analysis plan, written before results
 └── python/                      # planned Python port (after the course)
 ```
