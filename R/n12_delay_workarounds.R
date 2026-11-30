@@ -298,3 +298,31 @@ cat("Training-period US death rate (per 100,000):", round(training_rate, 1), "\n
 cat("Training-period matched rate, ages 20-79 (per 100,000):",
     round(training_rate_of(rate_table = matched_rates), 1), "\n")
 write_csv(x = matched_rates, file = file.path(path_tables, "n12_wonder_matched_rates.csv"))
+
+# ---- Figure: matched death rate over time (used on talk slide 3) -----------
+# One line: CDC WONDER deaths per 100,000 for ages 20-79, weighted to the
+# training sample's age and sex mix. The dashed line marks where the model
+# stops learning (end of 2006) and starts being used.
+rate_first <- matched_rates |> filter(year == min(year))
+rate_2011 <- matched_rates |> filter(year == 2011)
+figure_rates <- ggplot(data = matched_rates,
+                       mapping = aes(x = year, y = age_adjusted_death_rate)) +
+  geom_vline(xintercept = 2006.5, linetype = "dashed", colour = "grey50") +
+  annotate(geom = "text", x = 2006.2, y = 1000, label = "model built",
+           hjust = 1, size = 4.5, colour = "grey35") +
+  annotate(geom = "text", x = 2006.8, y = 1000, label = "model used",
+           hjust = 0, size = 4.5, colour = "grey35") +
+  geom_line(linewidth = 1.2, colour = "#14213D") +
+  geom_point(data = bind_rows(rate_first, rate_2011), size = 3, colour = "#14213D") +
+  geom_text(data = bind_rows(rate_first, rate_2011),
+            mapping = aes(label = round(x = age_adjusted_death_rate, digits = 0)),
+            vjust = -1, size = 4.5, colour = "#14213D") +
+  scale_x_continuous(breaks = c(1999, 2003, 2007, 2011, 2016)) +
+  scale_y_continuous(limits = c(700, 1020)) +
+  labs(x = NULL, y = "Deaths per 100,000 adults, ages 20-79",
+       caption = "Source: CDC WONDER, weighted to the age and sex mix of the 1999-2006 sample") +
+  theme_minimal(base_size = 15) +
+  theme(panel.grid.minor = element_blank(),
+        plot.caption = element_text(colour = "grey45", size = 10, hjust = 0))
+ggsave(filename = file.path(path_figures, "n12_matched_death_rates.png"),
+       plot = figure_rates, width = 8, height = 4.5, dpi = 150)
