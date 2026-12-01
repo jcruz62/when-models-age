@@ -2,7 +2,7 @@
 # n13_other_workarounds.R  (NHANES, exploratory, after the locked test)
 #
 # Two more ways around the 3-year outcome delay (plan: Addendum 2 in
-# report/delay_workarounds_plan.md, written before these results):
+# docs/delay_workarounds_plan.md, written before these results):
 #
 #   A. Shorter outcome: refit the lasso to predict death within 12 months, so
 #      the previous cycle's outcomes are known when a new cycle starts.
