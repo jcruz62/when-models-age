@@ -1,6 +1,5 @@
-# =============================================================================
 # n14_diagrams.R  (NHANES: report diagrams drawn in R)
-# 1. Participant flow diagram (STROBE style; CONSORT is the trial version):
+# 1. Participant flow diagram:
 #    every count comes from the tables n02 saves, so nothing is typed in by hand.
 # 2. Study design and monitoring workflow (a fixed diagram, no data).
 # Two looks:
@@ -21,7 +20,6 @@
 #   - geom_segment(arrow = ...) draws the arrows between boxes
 #   - theme_void() removes the axes, so only the drawing is left
 # Python analogue: matplotlib patches.FancyBboxPatch + ax.annotate(arrowprops=...)
-# =============================================================================
 
 source(file = here::here("R", "00_setup.R"))
 
@@ -35,7 +33,7 @@ colour_accent <- "#2F6F8F"
 colour_fill   <- "#FFFDF8"
 colour_tint   <- "#E3EDF2"
 
-# ---- Helper: draw a set of boxes ---------------------------------------------
+# Helper: draw a set of boxes
 # boxes: data frame with x, y (centre), w, h (size) and label
 # box_fill / box_line / line_type: how the boxes look
 add_boxes <- function(boxes, box_fill, box_line, line_type, text_size, text_colour,
@@ -54,7 +52,7 @@ add_boxes <- function(boxes, box_fill, box_line, line_type, text_size, text_colo
   return(layers)
 }
 
-# ---- Helper: draw arrows ------------------------------------------------------
+# Helper: draw arrows
 # arrows: data frame with x, y (start) and xend, yend (tip)
 # arrow_colour: line colour (black for the paper style)
 add_arrows <- function(arrows, arrow_colour) {
@@ -71,9 +69,7 @@ with_commas <- function(n) {
   return(format(x = n, big.mark = ",", scientific = FALSE, trim = TRUE))
 }
 
-# =============================================================================
 # 1. Participant flow diagram
-# =============================================================================
 
 exclusions <- read_csv(file = file.path(path_tables, "n02_exclusions.csv"),
                        show_col_types = FALSE)
@@ -211,7 +207,7 @@ ggsave(filename = file.path(path_figures, "n14_participant_flow.png"), plot = fi
 ggsave(filename = file.path(path_figures, "n14_participant_flow.pdf"), plot = figure_flow,
        width = 7.5, height = 8)
 
-# ---- Wide version for a 16:9 slide ---------------------------------------------
+# Wide version for a 16:9 slide
 # Same counts, laid out left to right: kept steps in a row, exclusions below the
 # arrows between them, and the time split underneath. Shorter wording so the
 # text can be large enough to read on a projector.
@@ -291,9 +287,7 @@ figure_flow_wide <- ggplot() +
 ggsave(filename = file.path(path_figures, "n14_participant_flow_wide.png"),
        plot = figure_flow_wide, width = 13.3, height = 4.6, dpi = 150)
 
-# =============================================================================
 # 2. Study design and monitoring workflow
-# =============================================================================
 
 design_boxes <- data.frame(
   x = c(0, 3.4, 6.8),

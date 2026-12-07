@@ -1,4 +1,3 @@
-# =============================================================================
 # n13_other_workarounds.R  (NHANES, exploratory, after the locked test)
 #
 # Two more ways around the 3-year outcome delay (plan: Addendum 2 in
@@ -12,7 +11,6 @@
 #
 # Output: outputs/tables/n13_one_year_outcome.csv
 #         outputs/tables/n13_label_free_estimates.csv
-# =============================================================================
 
 source(file = here::here("R", "n00_nhanes_setup.R"))
 set.seed(seed = MASTER_SEED)
@@ -40,7 +38,7 @@ inverse_logit <- function(z) {
 }
 
 
-# ---- A. One-year outcome ------------------------------------------------------
+# A. One-year outcome
 
 train_df <- nhanes[nhanes$period == "train", ]
 # fit_nhanes_model() reads the outcome from the death_3y column, so pass a
@@ -116,7 +114,7 @@ one_year_summary <- one_year |>
 print(as.data.frame(one_year_summary), digits = 3)
 
 
-# ---- B. Label-free estimation (3-year model) ----------------------------------
+# B. Label-free estimation (3-year model)
 # If the predicted risks were exactly right, then
 #   expected deaths = sum of risks          -> estimated O/E is always 1
 #   expected AUC    = P(risk_i > risk_j | i dies, j survives), where person i

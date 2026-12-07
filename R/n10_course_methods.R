@@ -1,4 +1,3 @@
-# =============================================================================
 # n10_course_methods.R  (NHANES: course-method diagnostics and comparisons)
 #
 # Run after the locked final test. The primary model (lasso) and every locked
@@ -18,7 +17,6 @@
 #         and how the share of each cluster changes by cycle
 #
 # Output: outputs/tables/n10_*.csv, outputs/figures/n10_*.png
-# =============================================================================
 
 source(file = here::here("R", "n00_nhanes_setup.R"))
 set.seed(seed = MASTER_SEED)
@@ -36,7 +34,7 @@ scaled_x <- function(rows) {
 }
 
 
-# ---- Ch 5: KNN, k chosen by 5-fold cross-validated AUC ------------------------
+# Ch 5: KNN, k chosen by 5-fold cross-validated AUC
 K_GRID <- c(5, 10, 25, 50, 100, 200, 400, 800, 1600)
 folds <- sample(x = rep(x = 1:5, length.out = nrow(train_df)))
 knn_rows <- list()
@@ -68,7 +66,7 @@ figure_k <- ggplot(data = knn_table, mapping = aes(x = k, y = cv_auc)) +
 ggsave(filename = file.path(path_figures, "n10_knn_k.png"), plot = figure_k, width = 8, height = 4.5, dpi = 150)
 
 
-# ---- Fit every model on 1999-2006 ----------------------------------------------
+# Fit every model on 1999-2006
 lasso_fit <- fit_nhanes_model(model_name = "lasso", train_rows = train_df)
 forest_fit <- fit_nhanes_model(model_name = "forest", train_rows = train_df)
 tree_fit <- fit_nhanes_model(model_name = "tree", train_rows = train_df)
@@ -125,7 +123,7 @@ comparison |>
   print()
 
 
-# ---- Ch 6: lasso CV curve, coefficients, ridge ---------------------------------
+# Ch 6: lasso CV curve, coefficients, ridge
 png(filename = file.path(path_figures, "n10_lasso_cv.png"), width = 1200, height = 750, res = 150)
 plot(lasso_fit$model, main = "")
 title(main = "Lasso: 5-fold CV AUC across lambda (dashed lines: lambda.min = 39 kept, used; lambda.1se = 21 kept)", line = 2.5, cex.main = 0.9)
@@ -156,7 +154,7 @@ figure_coef <- ggplot(data = top_coef, mapping = aes(x = lasso, y = predictor, f
 ggsave(filename = file.path(path_figures, "n10_lasso_coefs.png"), plot = figure_coef, width = 8, height = 5.5, dpi = 150)
 
 
-# ---- Ch 4: ROC curves, confusion matrix at a fixed risk cutoff -----------------
+# Ch 4: ROC curves, confusion matrix at a fixed risk cutoff
 roc_list <- list()
 for (c_new in LATER) {
   rows <- nhanes[nhanes$cycle == c_new, ]
@@ -199,7 +197,7 @@ print(confusion, digits = 3)
 write_csv(x = confusion, file = file.path(path_tables, "n10_confusion.csv"))
 
 
-# ---- Ch 5: bootstrap CIs for AUC -------------------------------------------------
+# Ch 5: bootstrap CIs for AUC
 boot_rows <- list()
 for (c_new in LATER) {
   set.seed(seed = MASTER_SEED)
@@ -214,7 +212,7 @@ print(boot_table, digits = 3)
 write_csv(x = boot_table, file = file.path(path_tables, "n10_bootstrap_auc.csv"))
 
 
-# ---- Ch 8: tree drawn, forest importance ----------------------------------------
+# Ch 8: tree drawn, forest importance
 png(filename = file.path(path_figures, "n10_tree.png"), width = 1500, height = 900, res = 150)
 rpart.plot::rpart.plot(x = tree_fit$model, type = 2, extra = 104, under = TRUE, faclen = 0, tweak = 1.1,
                        main = "Pruned classification tree (equal priors), 1999-2006")
@@ -233,7 +231,7 @@ figure_imp <- ggplot(data = importance_df, mapping = aes(x = decrease_gini, y = 
 ggsave(filename = file.path(path_figures, "n10_forest_importance.png"), plot = figure_imp, width = 8, height = 5.5, dpi = 150)
 
 
-# ---- Ch 10: PCA scree and scores ------------------------------------------------
+# Ch 10: PCA scree and scores
 biomarker_cols <- BIOMARKERS
 pca <- prcomp(x = x_train[, biomarker_cols], center = FALSE, scale. = FALSE)
 share <- pca$sdev^2 / sum(pca$sdev^2)
@@ -270,7 +268,7 @@ figure_scores <- ggplot(data = scores, mapping = aes(x = PC1, y = PC2, colour = 
 ggsave(filename = file.path(path_figures, "n10_pca_scores.png"), plot = figure_scores, width = 7, height = 5.5, dpi = 150)
 
 
-# ---- Ch 10: k-means clusters of blood profiles ---------------------------------
+# Ch 10: k-means clusters of blood profiles
 x_bio <- x_train[, biomarker_cols]
 elbow <- data.frame(k = 1:8, within_ss = NA_real_)
 for (k in 1:8) {

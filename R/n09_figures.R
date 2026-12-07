@@ -1,9 +1,7 @@
-# =============================================================================
 # n09_figures.R  (NHANES: descriptive figure for the slides and report)
 # Share of each race/ethnicity group in the analysis sample, by cycle
 # (unweighted, i.e. who was actually examined).
 # Output: outputs/figures/n09_sample_mix.png
-# =============================================================================
 
 source(file = here::here("R", "n00_nhanes_setup.R"))
 

@@ -1,4 +1,3 @@
-# =============================================================================
 # n02_build_nhanes.R  (NHANES version: one analysis file)
 #
 # Unit: one adult examined in NHANES, 1999-2000 to 2015-2016 (9 cycles).
@@ -16,7 +15,6 @@
 #
 # Output: data/processed/nhanes.rds
 #         outputs/tables/n02_cohort_by_cycle.csv
-# =============================================================================
 
 source(file = here::here("R", "00_setup.R"))
 
@@ -132,7 +130,7 @@ all_people <- bind_rows(rows)
 
 BIOMARKERS <- c(names(CHEM), names(RENAMED), names(CBC))
 
-# ---- Inclusion, step by step (counts printed for the methods section) -------
+# Inclusion, step by step (counts printed for the methods section)
 # Each condition is TRUE for the people who pass that step.
 inclusion_conditions <- list(
   "All participants"               = rep(x = TRUE, times = nrow(all_people)),

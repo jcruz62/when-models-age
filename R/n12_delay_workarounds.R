@@ -1,4 +1,3 @@
-# =============================================================================
 # n12_delay_workarounds.R  (NHANES, exploratory, after the locked test)
 #
 # Deaths take 3 years to observe, so a calibration fix based on the model's
@@ -29,7 +28,6 @@
 #          deaths and population by year, 5-year age group and sex)
 # Output: outputs/tables/n12_delay_workarounds.csv
 #         outputs/tables/n12_delay_workarounds_summary.csv
-# =============================================================================
 
 source(file = here::here("R", "n00_nhanes_setup.R"))
 set.seed(seed = MASTER_SEED)
@@ -47,7 +45,7 @@ death_rates <- read_csv(
   show_col_types = FALSE
 )
 
-# ---- CDC WONDER rates for ages 20-79, matched to the training sample --------
+# CDC WONDER rates for ages 20-79, matched to the training sample
 # Each year's rate is a weighted average of the 5-year age x sex rates, with
 # weights = share of the TRAINING sample in each age x sex group. Only the year
 # changes, so the series tracks mortality for "our kind of people".
@@ -74,7 +72,7 @@ matched_rates <- wonder |>
             .groups = "drop")
 
 
-# ---- 1. Timing helpers -------------------------------------------------------
+# 1. Timing helpers
 
 # First calendar year of a cycle: "2011-2012" -> 2011
 cycle_start_year <- function(cycle_label) {
@@ -99,7 +97,7 @@ outcome_years <- function(cycle_label) {
 }
 
 
-# ---- 2. Risk helpers -----------------------------------------------------------
+# 2. Risk helpers
 
 logit <- function(prob) {
   # Keep prob away from exactly 0 or 1, where log-odds would be infinite
@@ -121,7 +119,7 @@ brier_score <- function(outcome, risk) {
 }
 
 
-# ---- 3. Method: intercept fix from follow-up observed so far -----------------
+# 3. Method: intercept fix from follow-up observed so far
 # Poisson model  deaths ~ 1 + offset(log(expected hazard)).
 # Expected cumulative hazard over the observed months, assuming a constant
 # hazard over the 3 years:  -log(1 - p) * months_observed / 36.
@@ -166,7 +164,7 @@ followup_factor <- function(new_cycle, partial_allowed) {
 }
 
 
-# ---- 4. Method: shift by published US death rates -------------------------------
+# 4. Method: shift by published US death rates
 
 # Reference: mean rate over the training cycles' 3-year outcome windows
 training_years <- unlist(lapply(X = TRAIN_CYCLES, FUN = outcome_years))
@@ -201,7 +199,7 @@ death_rate_shift <- function(new_cycle, method, lag_years, rate_table = death_ra
 }
 
 
-# ---- 5. Score every later cycle with every strategy ------------------------------
+# 5. Score every later cycle with every strategy
 
 bootstrap_oe_ci <- function(outcome, risk) {
   oe_values <- numeric(length = N_BOOTSTRAP)
@@ -299,7 +297,7 @@ cat("Training-period matched rate, ages 20-79 (per 100,000):",
     round(training_rate_of(rate_table = matched_rates), 1), "\n")
 write_csv(x = matched_rates, file = file.path(path_tables, "n12_wonder_matched_rates.csv"))
 
-# ---- Figure: matched death rate over time (used on talk slide 3) -----------
+# Figure: matched death rate over time (used on talk slide 3)
 # One line: CDC WONDER deaths per 100,000 for ages 20-79, weighted to the
 # training sample's age and sex mix. The dashed line marks where the model
 # stops learning (end of 2006) and starts being used.

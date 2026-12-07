@@ -1,4 +1,3 @@
-# =============================================================================
 # 00_setup.R
 # Shared settings for every script: packages, folder paths and the seed.
 # NHANES-specific settings (predictors, cycle split, model functions) live
@@ -18,10 +17,9 @@
 #   - Loops and if / else are written out in full, and every argument is named.
 #   - Results built in a loop are collected in a list, then stacked into one
 #     table with dplyr::bind_rows().
-# =============================================================================
 
 
-# ---- 1. Packages ------------------------------------------------------------
+# 1. Packages
 # The vector below lists every package the project uses.
 # The loop installs any that are missing, then loads them with library().
 
@@ -63,7 +61,7 @@ for (package_name in required_packages) {
 }
 
 
-# ---- 2. Folder paths ----------------------------------------------------------
+# 2. Folder paths
 # here() finds the project root (the folder with when-models-age.Rproj),
 # so these paths work no matter where you run the script from.
 
@@ -73,11 +71,11 @@ path_figures        <- here::here("outputs", "figures")
 path_tables         <- here::here("outputs", "tables")
 
 
-# ---- 3. Reproducibility -----------------------------------------------------
+# 3. Reproducibility
 # One master seed. Scripts call set.seed(seed = MASTER_SEED) once at the top.
 
 MASTER_SEED <- 227
 
 
-# ---- 4. Helper functions ----------------------------------------------------
+# 4. Helper functions
 source(file = here::here("R", "utils.R"))
