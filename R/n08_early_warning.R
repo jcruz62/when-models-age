@@ -1,4 +1,3 @@
-# =============================================================================
 # n08_early_warning.R  (NHANES, exploratory, after the locked test)
 #
 # Same rolling-origin idea as UCI 11, with cycles as batches:
@@ -24,7 +23,6 @@
 #
 # Output: outputs/tables/n08_pairs.csv, n08_signals.csv, n08_survival.csv
 #         outputs/figures/n08_time_to_failure.png
-# =============================================================================
 
 source(file = here::here("R", "n00_nhanes_setup.R"))
 set.seed(seed = MASTER_SEED)
@@ -100,7 +98,7 @@ print(pairs[, c("origin", "cycle", "cutoff", "auc", "observed_expected", "harmfu
 write_csv(x = pairs, file = file.path(path_tables, "n08_pairs.csv"))
 cat("\nPairs:", nrow(pairs), " harmful:", sum(pairs$harmful), " miscalibrated:", sum(pairs$miscalibrated), "\n")
 
-# ---- Signals: false firing and next-cycle prediction -------------------------
+# Signals: false firing and next-cycle prediction
 signal_auc <- function(signal, outcome) {
   if (length(unique(outcome)) < 2) {
     return(NA)
@@ -128,7 +126,7 @@ signal_table <- bind_rows(signal_rows)
 print(signal_table, digits = 3)
 write_csv(x = signal_table, file = file.path(path_tables, "n08_signals.csv"))
 
-# ---- Kaplan-Meier: years to first failure -----------------------------------
+# Kaplan-Meier: years to first failure
 survival_rows <- list()
 for (t in ORIGINS) {
   tl <- pairs[pairs$origin == t, ]

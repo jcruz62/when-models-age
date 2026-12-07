@@ -1,11 +1,9 @@
-# =============================================================================
 # utils.R
 # Helper functions used by more than one script.
 #   fit_scaler() / apply_scaler() - training-only standardization
-# =============================================================================
 
 
-# ---- 2. Training-only standardization ---------------------------------------
+# 2. Training-only standardization
 # z = (x - mean_train) / sd_train
 # The mean and SD come ONLY from the training rows. Using test rows here
 # would leak future information into the model (data leakage).

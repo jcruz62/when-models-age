@@ -1,4 +1,3 @@
-# =============================================================================
 # n06_crp_case.R  (NHANES, exploratory)  -- a biomarker that changes test
 #
 # CRP (inflammation) was measured in mg/dL in 1999-2010, NOT measured in
@@ -15,7 +14,6 @@
 # For each: AUC, observed/expected deaths, and the KS distance of CRP alone.
 #
 # Output: outputs/tables/n06_crp_case.csv
-# =============================================================================
 
 # local = TRUE defines the setup helpers (fit_nhanes_model, transform_predictors)
 # in THIS script's environment, so they see the CRP-augmented PREDICTORS below.

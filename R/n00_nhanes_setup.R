@@ -1,7 +1,5 @@
-# =============================================================================
 # n00_nhanes_setup.R  (shared settings and helpers for the NHANES scripts)
 # Sourced at the top of n03 onward.
-# =============================================================================
 
 source(file = here::here("R", "00_setup.R"))
 
@@ -9,7 +7,7 @@ nhanes <- readRDS(file = file.path(path_processed_data, "nhanes.rds"))
 BIOMARKERS <- attr(x = nhanes, which = "biomarkers")
 PREDICTORS <- c("age", "female", BIOMARKERS)
 
-# ---- Split (agreed and locked on Nov 22, before any model was fit) -----------
+# Split (agreed and locked on Nov 22, before any model was fit)
 CYCLES <- c("1999-2000", "2001-2002", "2003-2004", "2005-2006", "2007-2008",
             "2009-2010", "2011-2012", "2013-2014", "2015-2016")
 TRAIN_CYCLES <- CYCLES[1:4]
@@ -27,7 +25,7 @@ cycle_year <- function(cycle_label) {
   return(as.numeric(substr(x = cycle_label, start = 1, stop = 4)) + 1)
 }
 
-# ---- Skewed markers are log-transformed (fixed list, chosen from biology) ---
+# Skewed markers are log-transformed (fixed list, chosen from biology)
 # log(x + 0.1): the 0.1 keeps zero counts (e.g. basophils) finite.
 LOG_MARKERS <- c("alt", "ast", "ggt", "triglycerides", "bilirubin", "glucose", "creatinine",
                  "bun", "wbc", "neut_n", "lymph_n", "mono_n", "eos_n", "baso_n",
@@ -40,7 +38,7 @@ transform_predictors <- function(data) {
   return(x)
 }
 
-# ---- Models: each returns predicted probability of death within 3 years ----
+# Models: each returns predicted probability of death within 3 years
 fit_nhanes_model <- function(model_name, train_rows, seed = MASTER_SEED) {
   set.seed(seed = seed)
   x_raw <- transform_predictors(data = train_rows)
@@ -100,7 +98,7 @@ predict_risk <- function(fit, new_rows) {
   return(as.vector(risk))
 }
 
-# ---- Metrics --------------------------------------------------------------------
+# Metrics
 auc_of <- function(outcome, risk) {
   auc_value <- pROC::auc(response = outcome, predictor = risk, quiet = TRUE,
                          levels = c(0, 1), direction = "<")
@@ -117,7 +115,7 @@ observed_expected <- function(outcome, risk) {
   return(sum(outcome) / sum(risk))
 }
 
-# ---- Drift checks (label-free) -------------------------------------------------
+# Drift checks (label-free)
 median_ks_d <- function(reference_x, new_x) {
   d_values <- numeric(length = ncol(reference_x))
   for (k in seq_len(ncol(reference_x))) {

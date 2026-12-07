@@ -1,4 +1,3 @@
-# =============================================================================
 # n05_explain.R  (NHANES, exploratory, after the locked test)  -- H3
 #
 # The lasso dipped a little (AUC) and over-predicted deaths in 2011-12
@@ -18,7 +17,6 @@
 #
 # Output: outputs/tables/n05_counterfactual.csv, n05_standardized_deaths.csv,
 #         n05_score_shift.csv; outputs/figures/n05_score_shift.png
-# =============================================================================
 
 source(file = here::here("R", "n00_nhanes_setup.R"))
 set.seed(seed = MASTER_SEED)
@@ -48,7 +46,7 @@ weighted_auc <- function(outcome, risk, weights) {
   return(numerator / (sum(weights[dead]) * sum(weights[alive])))
 }
 
-# ---- A and B: counterfactual rescoring --------------------------------------
+# A and B: counterfactual rescoring
 adjustment <- fit_demographic_adjustment(train_rows = train_df)
 train_resid_mean <- colMeans(demographic_residuals(adjustment = adjustment, rows = train_df))
 
@@ -93,7 +91,7 @@ counter_table <- bind_rows(counter_rows)
 print(counter_table, digits = 3)
 write_csv(x = counter_table, file = file.path(path_tables, "n05_counterfactual.csv"))
 
-# ---- C: age x sex standardized 3-year death rate ----------------------------
+# C: age x sex standardized 3-year death rate
 nhanes$age_sex <- interaction(nhanes$age_group, nhanes$female, drop = TRUE)
 standard_mix <- nhanes$age_sex[nhanes$period == "train"] |>
   table() |>
@@ -111,7 +109,7 @@ death_table <- bind_rows(death_rows)
 print(death_table, digits = 3)
 write_csv(x = death_table, file = file.path(path_tables, "n05_standardized_deaths.csv"))
 
-# ---- D: which inputs moved the risk score? -----------------------------------
+# D: which inputs moved the risk score?
 coefficient_matrix <- coef(object = lasso_fit$model, s = "lambda.min") |>
   as.matrix()
 # [-1, 1] drops the intercept row and keeps the one column of coefficients

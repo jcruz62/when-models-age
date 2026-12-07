@@ -1,4 +1,3 @@
-# =============================================================================
 # n07_fixes.R  (NHANES, exploratory, after the locked test)
 #
 # Fixes for the lasso on each test cycle (2011-12, 2013-14, 2015-16):
@@ -16,7 +15,6 @@
 # the new cycle is scored. In reality they arrive about 3 years later.
 #
 # Output: outputs/tables/n07_fixes.csv
-# =============================================================================
 
 source(file = here::here("R", "n00_nhanes_setup.R"))
 set.seed(seed = MASTER_SEED)

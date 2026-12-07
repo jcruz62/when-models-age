@@ -1,4 +1,3 @@
-# =============================================================================
 # n11_app_bundle.R
 # Saves what the interactive Shiny app (app/app.R) needs for its "Try it" tab:
 # the training lasso, the training blood tests and the training risk scores.
@@ -6,7 +5,6 @@
 #
 # Run after n04_final_test.R (the app also reads its outputs/tables files).
 # Output: data/processed/app_bundle.rds
-# =============================================================================
 
 source(file = here::here("R", "n00_nhanes_setup.R"))
 

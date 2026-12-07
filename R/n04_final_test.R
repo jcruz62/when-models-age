@@ -1,4 +1,3 @@
-# =============================================================================
 # n04_final_test.R  (NHANES: the one-time final test, choices locked)
 #
 # LOCKED BEFORE ANY 2011-2016 OUTCOME WAS USED (from n03 results only):
@@ -19,7 +18,6 @@
 #
 # Output: outputs/tables/n04_final_test.csv, n04_monitoring.csv
 #         outputs/figures/n04_auc.png, n04_calibration.png
-# =============================================================================
 
 source(file = here::here("R", "n00_nhanes_setup.R"))
 set.seed(seed = MASTER_SEED)
@@ -32,7 +30,7 @@ for (model_name in MODELS) {
   fits[[model_name]] <- fit_nhanes_model(model_name = model_name, train_rows = train_df)
 }
 
-# ---- 1. Performance on every later cycle ---------------------------------------
+# 1. Performance on every later cycle
 result_rows <- list()
 for (c_new in LATER) {
   rows <- nhanes[nhanes$cycle == c_new, ]
@@ -58,7 +56,7 @@ cat("Lasso mean validation AUC:", round(validation_auc, 3), " harm cutoff:", rou
 print(results, digits = 3)
 write_csv(x = results, file = file.path(path_tables, "n04_final_test.csv"))
 
-# ---- 2. Monitoring on the 5 later cycles --------------------------------------
+# 2. Monitoring on the 5 later cycles
 train_x <- transform_predictors(data = train_df)[, BIOMARKERS]
 adjustment <- fit_demographic_adjustment(train_rows = train_df)
 train_resid <- demographic_residuals(adjustment = adjustment, rows = train_df)
@@ -106,7 +104,7 @@ for (rule in c("drift_alarm", "adjusted_alarm", "output_alarm", "two_step_alert"
   cat(message_line)
 }
 
-# ---- 3. Figures -----------------------------------------------------------------
+# 3. Figures
 results$year <- cycle_year(cycle_label = results$cycle)
 lasso_results <- results |>
   filter(model == "lasso")

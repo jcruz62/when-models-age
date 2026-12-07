@@ -1,4 +1,3 @@
-# =============================================================================
 # n03_train_validate.R  (NHANES: everything allowed BEFORE the final test)
 #
 #   1. Cross-validation inside the training years 1999-2006:
@@ -14,7 +13,6 @@
 #
 # Output: outputs/tables/n03_cv.csv, n03_validation.csv, n03_drift.csv,
 #         n03_marker_drift.csv; outputs/figures/n03_pca.png
-# =============================================================================
 
 source(file = here::here("R", "n00_nhanes_setup.R"))
 set.seed(seed = MASTER_SEED)
@@ -22,7 +20,7 @@ MODELS <- c("lasso", "knn", "tree", "forest")
 
 train_df <- nhanes[nhanes$period == "train", ]
 
-# ---- 1. Cross-validation inside training --------------------------------------
+# 1. Cross-validation inside training
 cv_rows <- list()
 folds_random <- sample(x = rep(x = 1:5, length.out = nrow(train_df)))
 for (model_name in MODELS) {
@@ -48,7 +46,7 @@ cv_table <- bind_rows(cv_rows)
 print(cv_table, digits = 3)
 write_csv(x = cv_table, file = file.path(path_tables, "n03_cv.csv"))
 
-# ---- 2. Validation cycles -----------------------------------------------------
+# 2. Validation cycles
 fits <- list()
 for (model_name in MODELS) {
   fits[[model_name]] <- fit_nhanes_model(model_name = model_name, train_rows = train_df)
@@ -82,7 +80,7 @@ if ("lasso" %in% MODELS) {
   print(round(kept[largest_first, , drop = FALSE], 3))
 }
 
-# ---- 3. Label-free drift checks on every later cycle --------------------------
+# 3. Label-free drift checks on every later cycle
 train_x <- transform_predictors(data = train_df)[, BIOMARKERS]
 adjustment <- fit_demographic_adjustment(train_rows = train_df)
 train_resid <- demographic_residuals(adjustment = adjustment, rows = train_df)
@@ -125,7 +123,7 @@ for (c_new in unique(marker_table$cycle)) {
   cat(c_new, ":", paste0(top_markers$marker, " ", round(top_markers$adjusted_d, 2), collapse = ", "), "\n")
 }
 
-# ---- 4. PCA of the blood tests, fitted on training years ---------------------
+# 4. PCA of the blood tests, fitted on training years
 scaler <- fit_scaler(training_x = train_x)
 train_scaled <- apply_scaler(x = train_x, scaler = scaler)
 pca <- prcomp(x = train_scaled, center = FALSE, scale. = FALSE)

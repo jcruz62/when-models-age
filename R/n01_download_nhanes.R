@@ -1,4 +1,3 @@
-# =============================================================================
 # n01_download_nhanes.R  (NHANES version of "When Models Age")
 #
 # Downloads, for the 9 NHANES cycles 1999-2000 ... 2015-2016:
@@ -12,7 +11,6 @@
 #
 # Files are saved unchanged into data/raw/nhanes/ (ignored by git).
 # Run once; files that already exist are skipped.
-# =============================================================================
 
 source(file = here::here("R", "00_setup.R"))
 
@@ -47,7 +45,7 @@ download_if_missing <- function(url, destination) {
   return(invisible("downloaded"))
 }
 
-# ---- 1. NHANES tables (SAS transport .xpt files) -----------------------------
+# 1. NHANES tables (SAS transport .xpt files)
 for (i in seq_len(nrow(cycles))) {
   for (table_type in c("DEMO", "BIO", "CBC", "BMX", "CRP")) {
     table_name <- cycles[[table_type]][i]
@@ -61,7 +59,7 @@ for (i in seq_len(nrow(cycles))) {
   cat(cycles$cycle[i], "done\n")
 }
 
-# ---- 2. Linked Mortality Files (fixed-width text) ----------------------------
+# 2. Linked Mortality Files (fixed-width text)
 mortality_base <- "https://ftp.cdc.gov/pub/health_statistics/NCHs/datalinkage/linked_mortality/"
 for (i in seq_len(nrow(cycles))) {
   file_name <- paste0("NHANES_", sub(pattern = "-", replacement = "_", x = cycles$cycle[i]),

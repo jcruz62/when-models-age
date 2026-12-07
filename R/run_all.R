@@ -1,9 +1,7 @@
-# =============================================================================
 # run_all.R  -- rebuild every NHANES output from the raw data, in order.
 # n04_final_test.R is the locked, one-time final test. It is in the list so the
 # pipeline reproduces, but its choices were committed before it was first run.
 # Total run time is about 50 minutes; n01 downloads about 100 MB from cdc.gov.
-# =============================================================================
 
 scripts_in_order <- c(
   "n01_download_nhanes.R",   # download 9 NHANES cycles + 2019 mortality files
@@ -23,7 +21,7 @@ scripts_in_order <- c(
   "n14_diagrams.R"           # participant flow (STROBE) and design workflow diagrams
 )
 
-# ---- Resume option ----------------------------------------------------------
+# Resume option
 # To pick up after a failure without redoing earlier scripts, set start_from in
 # the console before sourcing this file, e.g.
 #   start_from <- "n06_crp_case.R"
