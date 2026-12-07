@@ -57,7 +57,7 @@ The raw data is **not** stored in this repo. `R/n01_download_nhanes.R` downloads
 
 ### Fixing calibration in time (exploratory, after the locked test)
 
-Deaths take 3 years to observe, so a fix based on the model's own outcomes arrives about two cycles late. `n12` and `n13` compare ways to correct the model's intercept using only information available when each new cycle starts (plan written first: `report/delay_workarounds_plan.md`). Mean |log(observed/expected)| over the 3 test cycles, where lower is better:
+Deaths take 3 years to observe, so a fix based on the model's own outcomes arrives about two cycles late. `n12` and `n13` compare ways to correct the model's intercept using only information available when each new cycle starts (plan written first: `docs/delay_workarounds_plan.md`). Mean |log(observed/expected)| over the 3 test cycles, where lower is better:
 
 | Strategy | Error | Test cycles outside 0.8–1.25 |
 |---|---|---|
@@ -105,9 +105,7 @@ when-models-age/
 ├── outputs/
 │   ├── figures/
 │   └── tables/
-├── report/
-│   ├── when_models_age_report.md    # draft report (Markdown, figures linked from outputs/)
-│   ├── when_models_age_report.docx  # same draft, figures embedded
+├── docs/
 │   └── delay_workarounds_plan.md    # n12-n13 analysis plan, written before results
 └── python/                      # planned Python port (after the course)
 ```

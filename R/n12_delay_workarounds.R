@@ -4,7 +4,7 @@
 # Deaths take 3 years to observe, so a calibration fix based on the model's
 # own outcomes arrives about two cycles late. This script tries two ways to
 # correct calibration SOONER, using only information available when each new
-# cycle starts. Plan written first: report/delay_workarounds_plan.md
+# cycle starts. Plan written first: docs/delay_workarounds_plan.md
 #
 # Strategies (all keep the lasso's coefficients; only the intercept moves):
 #   frozen             the 1999-2006 lasso, nothing changed
