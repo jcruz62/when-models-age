@@ -128,7 +128,7 @@ comparison |>
 # ---- Ch 6: lasso CV curve, coefficients, ridge ---------------------------------
 png(filename = file.path(path_figures, "n10_lasso_cv.png"), width = 1200, height = 750, res = 150)
 plot(lasso_fit$model, main = "")
-title(main = "Lasso: 5-fold CV AUC across lambda (left dashed line = lambda.min)", line = 2.5, cex.main = 0.9)
+title(main = "Lasso: 5-fold CV AUC across lambda (dashed lines: lambda.min = 39 kept, used; lambda.1se = 21 kept)", line = 2.5, cex.main = 0.9)
 dev.off()
 png(filename = file.path(path_figures, "n10_ridge_cv.png"), width = 1200, height = 750, res = 150)
 plot(ridge_cv, main = "")
