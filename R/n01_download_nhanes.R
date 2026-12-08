@@ -32,17 +32,32 @@ cycles <- data.frame(
 )
 write.csv(x = cycles, file = file.path(nhanes_dir, "cycles.csv"), row.names = FALSE)
 
-download_if_missing <- function(url, destination) {
+# R stops any download after 60 seconds by default, and the CDC server can be
+# slower than that for the larger files, so allow up to 10 minutes per file.
+options(timeout = max(600, getOption(x = "timeout")))
+
+download_if_missing <- function(url, destination, attempts = 3) {
   if (file.exists(destination) && file.size(destination) > 1000) {
     return(invisible("skipped"))
   }
-  # mode = "wb" keeps the binary .xpt file intact on every operating system
-  status <- download.file(url = url, destfile = destination, mode = "wb", quiet = TRUE)
-  if (status != 0) {
-    stop(paste("Download failed:", url))
+  # Download to a temporary ".part" file first, and only rename it once the
+  # download has finished. This way a cut-off download never leaves a broken
+  # file behind that a rerun would skip as if it were complete.
+  part_file <- paste0(destination, ".part")
+  for (attempt in seq_len(attempts)) {
+    status <- tryCatch(
+      expr = download.file(url = url, destfile = part_file, mode = "wb", quiet = TRUE),
+      error = function(e) 1
+    )
+    if (status == 0 && file.exists(part_file) && file.size(part_file) > 1000) {
+      file.rename(from = part_file, to = destination)
+      cat("  downloaded", basename(destination), "\n")
+      return(invisible("downloaded"))
+    }
+    unlink(x = part_file)
+    cat("  attempt", attempt, "failed for", basename(destination), "\n")
   }
-  cat("  downloaded", basename(destination), "\n")
-  return(invisible("downloaded"))
+  stop(paste("Download failed after", attempts, "attempts:", url))
 }
 
 # 1. NHANES tables (SAS transport .xpt files)
